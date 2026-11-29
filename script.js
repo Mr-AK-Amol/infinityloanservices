@@ -515,6 +515,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (year) year.textContent = new Date().getFullYear();
 
   const quickModal = document.getElementById("quickInquiryModal");
+  // Format loan amount for customer-facing inquiry exports (email and WhatsApp).
+  // Example: 600000 -> "6 Lakh"; 12500000 -> "1.25 Crore".
+  const formatQuickLoanAmount = rawValue => {
+    const amount = Number(String(rawValue ?? "").replace(/,/g, "").trim());
+    if (!Number.isFinite(amount) || amount <= 0) return String(rawValue ?? "").trim();
+    const formatUnit = value => Number(value.toFixed(2)).toString();
+    if (amount >= 10000000) return `${formatUnit(amount / 10000000)} Crore`;
+    if (amount >= 100000) return `${formatUnit(amount / 100000)} Lakh`;
+    return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+  };
+
   const quickForm = document.getElementById("quickInquiryForm");
   if (quickModal && quickForm) {
     const quickCard = quickModal.querySelector(".quick-inquiry-card");
@@ -580,7 +591,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const data = new FormData(quickForm);
       const value = name => String(data.get(name) || "").trim();
+      const applicationId = window.__ilsActiveSubmissionId || activeSubmission?.id || "";
       const message = [
+        `Application ID: ${applicationId}`,
+        "",
         "Hello Infinity Loan Services!",
         "",
         "Quick Loan Inquiry",
@@ -589,20 +603,21 @@ document.addEventListener("DOMContentLoaded", () => {
         `City: ${value("city")}`,
         `PIN Code: ${value("pincode")}`,
         `Loan Type: ${value("loanType")}`,
-        `Required Amount: ₹${value("loanAmount")}`,
+        `Required Loan Amount: ${formatQuickLoanAmount(value("loanAmount"))}`,
         `Email ID: ${value("email")}`,
         `PAN No.: ${value("panNo").toUpperCase()}`,
         `Employment: ${value("employmentType")}`,
         `Cibil Issue: ${value("cibilIssue")}`
       ].join("\n");
       const emailPayload = {
-        _subject: `New Infinity Loan Services Quick Inquiry - ${value("fullName")}`,
+        _subject: `New Infinity Loan Services Quick Inquiry - ${applicationId} - ${value("fullName")}`,
+        "Application ID": applicationId,
         "Full Name": value("fullName"),
         "Mobile Number": value("mobile"),
         City: value("city"),
         "PIN Code": value("pincode"),
         "Loan Type": value("loanType"),
-        "Required Loan Amount": `₹${value("loanAmount")}`,
+        "Required Loan Amount": formatQuickLoanAmount(value("loanAmount")),
         "Email ID": value("email"),
         "PAN No.": value("panNo").toUpperCase(),
         "Employment Type": value("employmentType"),
