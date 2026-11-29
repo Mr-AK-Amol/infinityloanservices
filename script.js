@@ -593,11 +593,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const value = name => String(data.get(name) || "").trim();
       const applicationId = window.__ilsActiveSubmissionId || activeSubmission?.id || "";
       const message = [
+        "*Hello Infinity Loan Services!*",
+        "*Quick Loan Inquiry*",
+        "",
         `Application ID: ${applicationId}`,
-        "",
-        "Hello Infinity Loan Services!",
-        "",
-        "Quick Loan Inquiry",
         `Name: ${value("fullName")}`,
         `Mobile: ${value("mobile")}`,
         `City: ${value("city")}`,
