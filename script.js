@@ -30,12 +30,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const showSubmissionSuccess = (form, id) => {
     let modal = document.getElementById("ilsSubmissionSuccess");
     if (!modal) {
-      modal = document.createElement("div"); modal.id = "ilsSubmissionSuccess";
-      modal.innerHTML = `<div class="ils-success-backdrop"></div><section class="ils-success-card" role="dialog" aria-modal="true" aria-labelledby="ilsSuccessTitle"><div class="ils-success-check">✓</div><h2 id="ilsSuccessTitle">Submission Successful!</h2><p>Your details have been submitted successfully.</p><div class="ils-success-id-label">Your Application ID</div><strong class="ils-success-id"></strong><p class="ils-success-note">Please keep this ID for future reference.</p><button type="button" class="ils-success-ok">OK</button></section>`;
-      const style=document.createElement("style"); style.textContent=`#ilsSubmissionSuccess{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px}#ilsSubmissionSuccess[hidden]{display:none}#ilsSubmissionSuccess .ils-success-backdrop{position:absolute;inset:0;background:rgba(7,20,40,.62);backdrop-filter:blur(7px)}#ilsSubmissionSuccess .ils-success-card{position:relative;width:min(100%,430px);background:#fff;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 24px 80px #0004;color:#10284c}#ilsSubmissionSuccess .ils-success-check{margin:0 auto 14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e7f8ee;color:#16834a;font-size:34px;font-weight:800}#ilsSubmissionSuccess h2{margin:0 0 10px;font-size:25px}#ilsSubmissionSuccess p{line-height:1.55;color:#637087}#ilsSubmissionSuccess .ils-success-id-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#68768b;margin-top:18px}#ilsSubmissionSuccess .ils-success-id{display:block;background:#f2f6fb;border:1px dashed #9aafc8;border-radius:10px;padding:13px 8px;margin:8px 0;overflow-wrap:anywhere;font-size:16px}#ilsSubmissionSuccess .ils-success-note{font-size:12px}#ilsSubmissionSuccess .ils-success-ok{width:100%;border:0;border-radius:11px;padding:14px;background:#10284c;color:#fff;font-weight:800;font-size:15px;cursor:pointer}`; document.head.appendChild(style); document.body.appendChild(modal);
-      modal.querySelector(".ils-success-ok").addEventListener("click",()=>{ if(form){form.reset(); form.classList.remove("is-submitted"); form.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));} modal.remove(); document.body.classList.remove("ils-success-open"); });
+      modal = document.createElement("div");
+      modal.id = "ilsSubmissionSuccess";
+      modal.hidden = true;
+      modal.innerHTML = `<div class="ils-success-backdrop"></div><section class="ils-success-card" role="dialog" aria-modal="true" aria-labelledby="ilsSuccessTitle"><div class="ils-success-check" aria-hidden="true">✓</div><h2 id="ilsSuccessTitle">Congratulations!</h2><p>Your loan inquiry has been submitted successfully. Our team will review your details and contact you.</p><div class="ils-success-id-label">Your Application ID</div><strong class="ils-success-id"></strong><p class="ils-success-note">Please keep this ID for future reference.</p><a class="ils-success-ok" href="https://www.infinityloanservices.com/documents-upload">UPLOAD DOCUMENTS</a></section>`;
+      const style = document.createElement("style");
+      style.textContent = `#ilsSubmissionSuccess{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px}#ilsSubmissionSuccess[hidden]{display:none}#ilsSubmissionSuccess .ils-success-backdrop{position:absolute;inset:0;background:rgba(7,20,40,.62);backdrop-filter:blur(7px)}#ilsSubmissionSuccess .ils-success-card{position:relative;width:min(100%,430px);background:#fff;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 24px 80px #0004;color:#10284c}#ilsSubmissionSuccess .ils-success-check{margin:0 auto 14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e7f8ee;color:#16834a;font-size:34px;font-weight:800}#ilsSubmissionSuccess h2{margin:0 0 10px;font-size:25px}#ilsSubmissionSuccess p{line-height:1.55;color:#637087}#ilsSubmissionSuccess .ils-success-id-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#68768b;margin-top:18px}#ilsSubmissionSuccess .ils-success-id{display:block;background:#f2f6fb;border:1px dashed #9aafc8;border-radius:10px;padding:13px 8px;margin:8px 0;overflow-wrap:anywhere;font-size:16px}#ilsSubmissionSuccess .ils-success-note{font-size:12px}#ilsSubmissionSuccess .ils-success-ok{display:block;width:100%;box-sizing:border-box;margin-top:15px;border:0;border-radius:11px;padding:14px;background:#10284c;color:#fff;font-weight:800;font-size:15px;text-decoration:none;text-align:center;cursor:pointer}`;
+      document.head.appendChild(style);
+      document.body.appendChild(modal);
     }
-    modal.querySelector(".ils-success-id").textContent=id; modal.hidden=false; modal.style.display="flex"; document.body.classList.add("ils-success-open");
+    modal.querySelector(".ils-success-id").textContent = id;
+    modal.hidden = false;
+    modal.style.display = "flex";
+    document.body.classList.add("ils-success-open");
   };
   document.addEventListener("submit", e=>{ const f=e.target; if(!f || !["quickInquiryForm","inquiryForm","partnerForm","referForm"].includes(f.id)) return; const code={quickInquiryForm:"QI",inquiryForm:"LA",partnerForm:"PR",referForm:"RE"}[f.id]; activeSubmission={form:f,id:makeApplicationId(code,f)}; window.__ilsActiveSubmissionId=activeSubmission.id; },true);
   const originalFetch=window.fetch.bind(window);
@@ -592,38 +599,41 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = new FormData(quickForm);
       const value = name => String(data.get(name) || "").trim();
       const applicationId = window.__ilsActiveSubmissionId || activeSubmission?.id || "";
-      const message = [
-        "*Hello Infinity Loan Services!*",
-        "*Quick Loan Inquiry*",
+      const whatsappLines = [
+        "*HELLO INFINITY LOAN SERVICES*",
+        "---- *Quick Loan Inquiry* ----",
         "",
         `Application ID: ${applicationId}`,
-        `Name: ${value("fullName")}`,
-        `Mobile: ${value("mobile")}`,
+        `Full Name: ${value("fullName")}`,
+        `Primary Mobile Number: ${value("mobile")}`,
         `State: ${value("state")}`,
         `City / District: ${value("city")}`,
         `PIN Code: ${value("pincode")}`,
         `Loan Type: ${value("loanType")}`,
-        `Required Loan Amount: ${formatQuickLoanAmount(value("loanAmount"))}`,
+        `Required Loan Amount (₹): ${formatQuickLoanAmount(value("loanAmount"))}`,
         `Email ID: ${value("email")}`,
         `PAN No.: ${value("panNo").toUpperCase()}`,
-        `Employment: ${value("employmentType")}`,
-        `Cibil Issue: ${value("cibilIssue")}`
-      ].join("\n");
+        `Employment Type: ${value("employmentType")}`,
+        `CIBIL Issue?: ${value("cibilIssue")}`,
+        `Company / Firm Type: ${value("companyFirmType")}`
+      ];
+      const message = whatsappLines.join("\n");
       const emailPayload = {
         _subject: `New Infinity Loan Services Quick Inquiry - ${applicationId} - ${value("fullName")}`,
         "Application ID": applicationId,
         "Full Name": value("fullName"),
-        "Mobile Number": value("mobile"),
+        "Primary Mobile Number": value("mobile"),
         State: value("state"),
         "City / District": value("city"),
         "PIN Code": value("pincode"),
         "Loan Type": value("loanType"),
-        "Required Loan Amount": formatQuickLoanAmount(value("loanAmount")),
+        "Required Loan Amount (₹)": formatQuickLoanAmount(value("loanAmount")),
         "Email ID": value("email"),
         "PAN No.": value("panNo").toUpperCase(),
         "Employment Type": value("employmentType"),
-        "Cibil Issue": value("cibilIssue"),
-        Consent: "Agreed"
+        "CIBIL Issue?": value("cibilIssue"),
+        "Company / Firm Type": value("companyFirmType"),
+        "WhatsApp Consent": quickForm.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"
       };
       const emailDelivery = fetch(FORM_SUBMIT_ENDPOINT, {
         method: "POST",
@@ -649,9 +659,6 @@ document.addEventListener("DOMContentLoaded", () => {
         quickSubmitting = false;
         if (quickSubmit) quickSubmit.disabled = false;
       });
-      if (whatsappOpened) {
-        quickStatus.textContent = "WhatsApp opened with your inquiry ready. Review it and choose whether to send.";
-      }
     });
   }
 
