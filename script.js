@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Quick Inquiry delivery and promo verification use same-origin Vercel API routes.
+  // Quick Inquiry promo verification uses Vercel; email delivery uses FormSubmit.
   const prepareFormSubmitPayload = payload => {
     const randomId = (window.crypto && typeof window.crypto.randomUUID === "function")
       ? window.crypto.randomUUID().split("-")[0].toUpperCase()
@@ -11,9 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return payload;
   };
   const FORM_SUBMIT_ENDPOINT = "https://formsubmit.co/ajax/official.infinityloanservices@gmail.com";
-  const QUICK_FORM_SUBMIT_ENDPOINT = "/api/formsubmit";
+  const QUICK_FORM_VALIDATE_ENDPOINT = "/api/formsubmit";
   const PROMO_VALIDATE_ENDPOINT = "/api/validate-promo";
-  const isFormSubmitRequest = input => String(input).includes("formsubmit.co") || String(input).includes("/api/formsubmit");
+  const isFormSubmitRequest = input => String(input).includes("formsubmit.co");
   // Submission confirmation + per-submission reference ID for the four requested forms.
   let activeSubmission = null;
   const makeApplicationId = (code, form) => {
@@ -845,12 +845,24 @@ document.addEventListener("DOMContentLoaded", () => {
         "Application ID": applicationId
       };
       orderedFields.forEach(([label, fieldValue]) => { emailPayload[label] = fieldValue; });
-      const emailDelivery = fetch(QUICK_FORM_SUBMIT_ENDPOINT, {
+      const emailDelivery = fetch(QUICK_FORM_VALIDATE_ENDPOINT, {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(prepareFormSubmitPayload(emailPayload))
+        body: JSON.stringify(emailPayload)
       }).then(async response => {
         const result = await response.json().catch(() => ({}));
-        if (!response.ok || (result.success !== true && result.success !== "true")) throw new Error(result.message || "Email could not be submitted.");
+        if (!response.ok || result.success !== true || !result.payload || typeof result.payload !== "object") {
+          throw new Error(result.message || "Inquiry could not be verified. Please try again.");
+        }
+        return fetch(FORM_SUBMIT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(result.payload)
+        });
+      }).then(async response => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || (result.success !== true && result.success !== "true")) {
+          throw new Error(result.message || "Email could not be submitted.");
+        }
         return result;
       });
       const whatsappWindow = window.open("about:blank", "_blank");
