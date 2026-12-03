@@ -1,5 +1,7 @@
 // Vercel serverless proxy for FormSubmit.
 // Keeps the FormSubmit request server-to-server so browsers do not block it with CORS.
+const { CONSULTANCY_FEE, validatePromoCode } = require("../lib/promo");
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
@@ -12,6 +14,42 @@ module.exports = async function handler(req, res) {
     if (typeof payload === "string") payload = JSON.parse(payload);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return res.status(400).json({ success: false, message: "Invalid email payload." });
+    }
+
+    const isQuickInquiry = payload["Inquiry Type"] === "Quick Inquiry"
+      || Object.prototype.hasOwnProperty.call(payload, "Do You Have a Promo Code");
+    if (isQuickInquiry) {
+      const promoChoice = String(payload["Do You Have a Promo Code"] || "").trim().toLowerCase();
+      if (promoChoice !== "yes" && promoChoice !== "no") {
+        return res.status(400).json({ success: false, message: "Select YES or NO for the promo code question." });
+      }
+
+      const promo = promoChoice === "yes" ? validatePromoCode(payload["Promo Code"]) : null;
+      if (promoChoice === "yes" && !promo.valid) {
+        return res.status(400).json({ success: false, message: promo.message });
+      }
+
+      if (promo) {
+        payload["Promo Code"] = promo.code;
+        payload["Promo Code Employee"] = promo.employee;
+        payload["Promo Code Status"] = "VALID";
+        payload["Consultancy Fee Discount"] = `${promo.discountPercent}%`;
+        payload["Discount Amount"] = `₹${promo.discountAmount}`;
+        payload["Final Consultancy Fee"] = `₹${promo.finalConsultancyFee}`;
+        if (!["Paid", "Unpaid", "Waived by Promo Code"].includes(payload["Payment Status"])) {
+          return res.status(400).json({ success: false, message: "Select a valid payment status." });
+        }
+      } else {
+        payload["Promo Code"] = "Not provided";
+        payload["Promo Code Employee"] = "Not applicable";
+        payload["Promo Code Status"] = "NOT APPLIED";
+        payload["Consultancy Fee Discount"] = "0%";
+        payload["Discount Amount"] = "₹0";
+        payload["Final Consultancy Fee"] = `₹${CONSULTANCY_FEE}`;
+        if (payload["Payment Status"] !== "Paid") {
+          return res.status(400).json({ success: false, message: "Payment must be marked Paid when no promo code is applied." });
+        }
+      }
     }
 
     // Recipient is fixed server-side; clients cannot redirect submissions elsewhere.
