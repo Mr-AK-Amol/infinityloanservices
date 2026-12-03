@@ -68,12 +68,18 @@ module.exports = async function handler(req, res) {
     });
 
     const raw = await upstream.text();
+    const isHtmlResponse = /^\s*(?:<!doctype html|<html\b)/i.test(raw);
     let result = {};
-    try { result = raw ? JSON.parse(raw) : {}; } catch { result = { message: raw }; }
+    let invalidJson = false;
+    try { result = raw ? JSON.parse(raw) : {}; }
+    catch { invalidJson = true; }
 
-    if (!upstream.ok) {
-      console.error("Resend API error:", upstream.status, result);
-      const detail = result.message || result.name || `Resend returned HTTP ${upstream.status}.`;
+    if (!upstream.ok || isHtmlResponse || invalidJson || typeof result.id !== "string" || !result.id) {
+      console.error("Resend API error:", upstream.status, isHtmlResponse ? "Unexpected HTML response." : result);
+      let detail = "Email provider did not confirm the submission.";
+      if (isHtmlResponse) detail = "Email provider returned an unexpected HTML response.";
+      else if (invalidJson) detail = "Email provider returned an unreadable response.";
+      else if (!upstream.ok) detail = result.message || result.name || `Resend returned HTTP ${upstream.status}.`;
       return res.status(502).json({
         success: false,
         message: `Email could not be submitted: ${String(detail).slice(0, 300)}`
