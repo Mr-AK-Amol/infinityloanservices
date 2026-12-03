@@ -757,7 +757,9 @@ document.addEventListener("DOMContentLoaded", () => {
           const result = await response.json().catch(() => ({}));
           if (requestVersion !== promoValidationVersion || code !== promoCodeInput.value.trim().toUpperCase()) return;
           if (!response.ok || result.success !== true || result.valid !== true) {
-            const message = "Please enter correct promo code.";
+            const message = response.status === 400 && result.valid === false
+              ? "Please enter correct promo code."
+              : "Promo code could not be verified. Please try again.";
             promoCodeInput.setCustomValidity(message);
             showPromoMessage(message, "error");
             syncQuickInquiryForm();
@@ -857,10 +859,17 @@ document.addEventListener("DOMContentLoaded", () => {
         quickEmailStatus.textContent = "Email copy was accepted by our email service.";
         if (!whatsappOpened) quickStatus.textContent = "Email submitted successfully. WhatsApp was blocked; please use the WhatsApp contact link.";
       }).catch(error => {
-        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+        const errorMessage = String(error?.message || "");
+        const hasHtmlError = /<!doctype html|<html\b|cloudflare/i.test(errorMessage);
+        const safeError = hasHtmlError
+          ? "The email service returned a security challenge."
+          : errorMessage.slice(0, 240);
+        const whatsappOpened = openWhatsApp(whatsappMessage, quickStatus, whatsappWindow);
         console.error("Quick inquiry email delivery failed:", error);
-        quickEmailStatus.textContent = "Email could not be confirmed. Please try again or contact us directly.";
-        quickStatus.textContent = error.message || "Submission failed. Please try again.";
+        quickEmailStatus.textContent = safeError
+          ? `Email could not be confirmed: ${safeError}`
+          : "Email could not be confirmed.";
+        if (whatsappOpened) quickStatus.textContent = "Email could not be confirmed. Your WhatsApp message is ready; tap Send to submit.";
       }).finally(() => {
         quickSubmitting = false;
         if (quickSubmit) quickSubmit.textContent = "Submit Loan Inquiry ↗";
