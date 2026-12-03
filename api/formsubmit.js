@@ -1,5 +1,4 @@
-// Vercel serverless proxy for FormSubmit.
-// Keeps the FormSubmit request server-to-server so browsers do not block it with CORS.
+// Validates Quick Inquiry data and returns a server-recomputed FormSubmit payload.
 const { CONSULTANCY_FEE, validatePromoCode } = require("../lib/promo");
 
 module.exports = async function handler(req, res) {
@@ -52,40 +51,16 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    // Recipient is fixed server-side; clients cannot redirect submissions elsewhere.
-    // Append a unique identifier to help each inquiry arrive as a separate email.
+    // Keep the recipient fixed server-side and append a unique inquiry identifier.
     const rawSubject = String(payload._subject || "Website Inquiry")
       .replace(/[\\r\\n]+/g, " ").slice(0, 140);
     const inquiryId = `${Date.now()}-${require("crypto").randomUUID().slice(0, 8).toUpperCase()}`;
     payload._subject = `${rawSubject} | Inquiry ID ${inquiryId}`;
     payload._captcha = "false";
     payload._template = "table";
-
-    const upstream = await fetch("https://formsubmit.co/ajax/official.infinityloanservices@gmail.com", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    const raw = await upstream.text();
-    let result;
-    try { result = JSON.parse(raw); }
-    catch { result = { message: raw || "FormSubmit returned an unreadable response." }; }
-
-    const accepted = upstream.ok && result && (result.success === true || result.success === "true");
-    if (!accepted) {
-      return res.status(502).json({
-        success: false,
-        message: result.message || `FormSubmit returned HTTP ${upstream.status}.`
-      });
-    }
-
-    return res.status(200).json({ success: true, message: "SubmitForm.co accepted the email request." });
+    return res.status(200).json({ success: true, payload });
   } catch (error) {
-    console.error("FormSubmit proxy error:", error);
-    return res.status(502).json({ success: false, message: "Could not reach FormSubmit. Please try again." });
+    console.error("Quick Inquiry validation error:", error);
+    return res.status(400).json({ success: false, message: "Could not validate this inquiry. Please try again." });
   }
 };
