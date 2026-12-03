@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // FormSubmit delivery and promo verification use same-origin Vercel API routes.
+  // Quick Inquiry delivery and promo verification use same-origin Vercel API routes.
   const prepareFormSubmitPayload = payload => {
     const randomId = (window.crypto && typeof window.crypto.randomUUID === "function")
       ? window.crypto.randomUUID().split("-")[0].toUpperCase()
