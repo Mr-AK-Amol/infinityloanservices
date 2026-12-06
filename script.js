@@ -620,34 +620,50 @@ document.addEventListener("DOMContentLoaded", () => {
       promoCodeStatus.classList.toggle("is-success", kind === "success");
     };
     const updateQuickFeeDisplay = () => {
-      if (appliedPromo) {
-        if (paymentTitle) paymentTitle.innerHTML = '<s class="qi-original-fee">₹650</s> <span class="qi-final-fee">Consultancy fee: ₹0</span>';
-        if (paymentInstructions) paymentInstructions.textContent = "Your valid promo code covers the full consultancy fee. No consultancy fee payment is due.";
-        if (paymentCard) paymentCard.hidden = true;
-        if (paymentQrWrap) paymentQrWrap.hidden = true;
-        if (paymentStatusField) paymentStatusField.hidden = true;
-        if (paymentStatusSelect) {
-          paymentStatusSelect.required = false;
-          paymentStatusSelect.value = promoWaivedPaymentStatus;
-        }
-        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to the Terms & Conditions. My valid promo code waives only the ₹650 consultancy fee inclusive of GST; applicable bank, lender and other third-party charges remain separate.";
-      } else {
-        if (paymentTitle) paymentTitle.textContent = "Pay ₹650 consultancy fee";
-        if (paymentInstructions) paymentInstructions.textContent = "Use the official Infinity Loan Services payment QR code to pay exactly ₹650, including GST. Keep the transaction confirmation for verification.";
-        if (paymentCard) paymentCard.hidden = false;
-        if (paymentQrWrap) paymentQrWrap.hidden = false;
-        if (paymentStatusField) paymentStatusField.hidden = false;
-        if (paymentStatusSelect) {
-          if (paymentStatusSelect.value === promoWaivedPaymentStatus) paymentStatusSelect.value = "";
-          paymentStatusSelect.required = true;
-        }
-        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to the Terms & Conditions, including the applicable consultancy fee and professional and bank service fees.";
+      const mode = String(promoInterest?.value || "").trim().toLowerCase();
+      const baseFee = mode === "yes" ? 650 : 1250;
+      const discountPercent = Number(appliedPromo?.discountPercent || 0);
+      const discountAmount = Number(appliedPromo?.discountAmount || 0);
+      const finalAmount = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : baseFee;
+      const waitingForPromo = (mode === "yes" || mode === "aamin khan") && !appliedPromo;
+      const qrImage = document.getElementById("qiDynamicQr");
+      const qrAmountText = document.getElementById("qiQrAmountText");
+      if (paymentTitle) {
+        paymentTitle.innerHTML = waitingForPromo
+          ? "Verify promo code to reveal payment details"
+          : appliedPromo
+            ? `<span class="qi-payment-choice">${mode === "yes" ? "YES – SPECIAL OFFER" : "AAMIN KHAN – SPECIAL OFFER"}</span><br><s class="qi-original-fee">Base amount ₹${baseFee.toLocaleString("en-IN")}</s><br><span class="qi-discount-line">Discount: ${discountPercent}% (−₹${discountAmount.toLocaleString("en-IN")})</span><br><span class="qi-final-fee">Final payable amount: ₹${finalAmount.toLocaleString("en-IN")}</span>`
+            : `<span class="qi-payment-choice">NO – STANDARD PAYMENT</span><br><span class="qi-final-fee">Final payable amount: ₹${finalAmount.toLocaleString("en-IN")}</span>`;
       }
+      if (paymentInstructions) paymentInstructions.textContent = waitingForPromo
+        ? (mode === "yes" ? "Enter a KM or MH promo code. YES uses ₹650 as its calculation base." : "Enter an AM promo code. AAMIN KHAN uses ₹1,250 as its calculation base.")
+        : finalAmount === 0
+          ? "100% discount applied. No consultancy fee payment is required."
+          : `Scan the QR code below; it encodes exactly ₹${finalAmount.toLocaleString("en-IN")}.`;
+      const qrVisible = !waitingForPromo && finalAmount > 0;
+      if (paymentCard) paymentCard.hidden = waitingForPromo || finalAmount === 0;
+      if (paymentQrWrap) paymentQrWrap.hidden = !qrVisible;
+      if (qrVisible && qrImage) {
+        const upiId = qrImage.dataset.upiId || "official.infinityloanservices@gmail.com";
+        const uri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("Infinity Loan Services")}&am=${finalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Consultancy Fee")}`;
+        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${encodeURIComponent(uri)}`;
+        if (qrAmountText) qrAmountText.textContent = `Scan to pay ₹${finalAmount.toLocaleString("en-IN")} exactly.`;
+      }
+      const termsFinalAmount = document.getElementById("qiTermsFinalAmount");
+      if (termsFinalAmount) termsFinalAmount.textContent = finalAmount.toLocaleString("en-IN");
+      if (paymentStatusField) paymentStatusField.hidden = finalAmount === 0;
+      if (paymentStatusSelect) {
+        paymentStatusSelect.required = finalAmount > 0;
+        if (finalAmount === 0) paymentStatusSelect.value = promoWaivedPaymentStatus;
+        else if (paymentStatusSelect.value === promoWaivedPaymentStatus) paymentStatusSelect.value = "";
+      }
+      if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to these Terms & Conditions. Any applicable promotional discount will be applied to the prevailing consultancy fee.";
     };
     const showPromoCongratulations = () => {
       const modal = document.createElement("div");
       modal.className = "qi-promo-success-modal";
-      modal.innerHTML = '<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true" aria-labelledby="qiPromoSuccessTitle" tabindex="-1"><div class="qi-promo-confetti" aria-hidden="true"></div><div class="qi-promo-success-icon" aria-hidden="true">✓</div><div class="qi-promo-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div><h2 id="qiPromoSuccessTitle">🎉 CONGRATULATIONS!</h2><p class="qi-promo-success-offer">YOU HAVE UNLOCKED<br><strong>100% OFF</strong><br>ON CONSULTANCY FEE!</p><p class="qi-promo-success-copy">Your promo code has been successfully applied.</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>';
+      const percent = Number(appliedPromo?.discountPercent || 0);
+      modal.innerHTML = `<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true" aria-labelledby="qiPromoSuccessTitle" tabindex="-1"><div class="qi-promo-confetti" aria-hidden="true"></div><div class="qi-promo-success-icon" aria-hidden="true">✓</div><div class="qi-promo-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div><h2 id="qiPromoSuccessTitle">🎉 CONGRATULATIONS!</h2><p class="qi-promo-success-offer">YOU HAVE UNLOCKED<br><strong>${percent}% OFF</strong><br>ON CONSULTANCY FEE!</p><p class="qi-promo-success-copy">Your promo code has been successfully applied.</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;
       document.body.appendChild(modal);
       document.body.classList.add("qi-promo-open");
       const confetti = modal.querySelector(".qi-promo-confetti");
@@ -671,10 +687,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const syncQuickInquiryForm = () => {
       const agreed = !!paymentConsent?.checked;
       const paymentStatus = paymentStatusSelect?.value;
-      const paymentAccepted = appliedPromo
+      const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : 1250;
+      const paymentAccepted = finalPayable === 0
         ? paymentStatus === promoWaivedPaymentStatus
         : paymentStatus === "Paid";
-      const promoReady = promoInterest.value === "No" || appliedPromo !== null;
+      const promoReady = String(promoInterest.value || "").trim().toLowerCase() === "no" || appliedPromo !== null;
       const valid = quickForm.checkValidity();
       if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !paymentAccepted || !promoReady || !valid || quickSubmitting;
       if (paymentStatusMessage) {
@@ -682,12 +699,13 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (!paymentAccepted) paymentStatusMessage.textContent = appliedPromo ? "Your consultancy fee is waived by the valid promo code." : "Select Paid after completing payment to enable submission.";
         else if (!promoReady) paymentStatusMessage.textContent = "Verify your promo code and click CONTINUE to apply the discount.";
         else if (!valid) paymentStatusMessage.textContent = "Complete all required fields and verify any promo code to enable submission.";
-        else if (appliedPromo) paymentStatusMessage.textContent = "100% consultancy fee discount applied. No consultancy fee payment is due.";
+        else if (finalPayable === 0) paymentStatusMessage.textContent = "100% consultancy fee discount applied. No consultancy fee payment is due.";
         else paymentStatusMessage.textContent = "Payment marked as Paid; it is still subject to manual verification.";
       }
     };
     const refreshPromoCode = () => {
-      const wantsPromo = promoInterest.value === "Yes";
+      const promoMode = String(promoInterest.value || "").trim().toLowerCase();
+      const wantsPromo = promoMode === "yes" || promoMode === "aamin khan";
       promoCodeField.hidden = !wantsPromo;
       promoCodeInput.required = wantsPromo;
       if (!wantsPromo) {
@@ -734,7 +752,7 @@ document.addEventListener("DOMContentLoaded", () => {
         syncQuickInquiryForm();
         return;
       }
-      if (!/^(MH|KM)\d{8}$/.test(code)) {
+      if (!/^(AM|KM|MH)(100|70|50|30|0)\d{7,8}$/.test(code)) {
         const message = "Please enter correct promo code.";
         promoCodeInput.setCustomValidity(message);
         showPromoMessage(message, "error");
@@ -751,7 +769,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const response = await fetch(PROMO_VALIDATE_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ promoCode: code }),
+            body: JSON.stringify({ promoCode: code, promoChoice: promoInterest.value }),
             signal: controller.signal
           });
           const result = await response.json().catch(() => ({}));
@@ -799,7 +817,8 @@ document.addEventListener("DOMContentLoaded", () => {
     quickForm.addEventListener("submit", event => {
       event.preventDefault();
       if (quickSubmitting || !quickForm.reportValidity()) return;
-      const validPaymentStatus = appliedPromo
+      const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : 1250;
+      const validPaymentStatus = finalPayable === 0
         ? paymentStatusSelect?.value === promoWaivedPaymentStatus
         : paymentStatusSelect?.value === "Paid";
       if (!paymentConsent?.checked || !validPaymentStatus) { syncQuickInquiryForm(); return; }
