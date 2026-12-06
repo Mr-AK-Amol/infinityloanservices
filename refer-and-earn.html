@@ -111,7 +111,6 @@ const entries=fields.map(el=>{const label=form.querySelector('label[for="'+el.id
 const consent=document.getElementById('clientConsent');
 if(consent.checked) entries.push({label:'Client permission to share details',value:'Yes'});
 const applicationId=window.__ilsActiveSubmissionId||'';
-const message='*Infinity Loan Services — REFERRAL*\n\n'+entries.map(x=>'*'+x.label+':* '+x.value).join('\n')+'\nApplication ID: '+applicationId;
 const payload={_subject:'New Infinity Loan Services - Referral',_template:'table','Application ID':applicationId};
 entries.forEach(x=>payload[x.label]=x.value);
 const status=document.getElementById('referStatus');
@@ -119,14 +118,18 @@ const submitButton=form.querySelector('button[type="submit"]');
 if(submitButton.disabled) return;
 submitButton.disabled=true;
 submitButton.textContent='Submitting…';
-const wa=window.open('about:blank','_blank');
-status.textContent='Submitting referral details to email…';
+status.textContent='Submitting referral details to email and WhatsApp…';
 try{
 const response=await fetch(referFormSubmitEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(prepareReferPayload(payload))});
 const result=await response.json().catch(()=>({}));
 if(!response.ok||(result.success!==true&&result.success!=='true')) throw new Error(result.message||'Email submission failed');
-if(wa&&!wa.closed){wa.location.href='https://wa.me/917045408368?text='+encodeURIComponent(message);wa.opener=null;status.textContent='Email request accepted by FormSubmit. WhatsApp is prepared; review the message and tap Send.';}else{status.textContent='Email request accepted by FormSubmit. WhatsApp could not open automatically; use the WhatsApp contact link.';}
-}catch(err){if(wa&&!wa.closed)wa.close();console.error('Referral email failed:',err);status.textContent='Email could not be confirmed. Please try again or contact us directly.';}finally{submitButton.disabled=false;submitButton.textContent='Send Referral on WhatsApp ↗';}
+try{
+const waResponse=await fetch('/api/whatsapp',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+const waResult=await waResponse.json().catch(()=>({}));
+if(!waResponse.ok||waResult.success!==true) throw new Error(waResult.message||'Automatic WhatsApp notification could not be confirmed.');
+status.textContent='Referral details accepted by email and WhatsApp services.';
+}catch(waError){console.error('Referral WhatsApp notification failed:',waError);status.textContent='Email accepted, but automatic WhatsApp notification was not confirmed: '+waError.message;}
+}catch(err){console.error('Referral email failed:',err);status.textContent='Email could not be confirmed. Please try again or contact us directly.';}finally{submitButton.disabled=false;submitButton.textContent='Send Referral on WhatsApp ↗';}
 });
 </script>
 <div class="expert-modal" id="expertModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="expertModalTitle"><button class="expert-modal-overlay" type="button" data-close-expert aria-label="Close expert popup"></button><div class="expert-modal-card" role="document"><div class="expert-modal-header"><div class="expert-modal-brand"><img src="assets/infinity-logo.png" alt="Infinity Loan Services logo"><strong>Infinity Loan Services</strong></div><button type="button" class="expert-modal-close" data-close-expert aria-label="Close">×</button></div><p class="expert-eyebrow">TALK WITH OUR LOAN EXPERT</p><h2 id="expertModalTitle">Aamin Khan</h2><p class="expert-role">Founder &amp; Director</p><div class="expert-contact-details"><a href="tel:+917045408368">☎ +91 70454 08368 | +91 97666 16960 | +91 70454 08368</a><a href="mailto:official.infinityloanservices@gmail.com">✉ official.infinityloanservices@gmail.com</a></div><p class="expert-help">Get guidance on available loan options and the application process.</p></div></div>

@@ -10,7 +10,7 @@ module.exports = function handler(req, res) {
   const baseFee=getConsultancyFee(mode);
   const promo=validatePromoCode(payload.promoCode,new Date(),baseFee,mode);
   if(!promo.valid) return res.status(400).json({success:false,...promo,message:"This promo code is invalid or expired."});
-  // Return only customer-facing discount values. Employee identity and prefix stay server-side.
-  const { valid, code, discountPercent, baseConsultancyFee, discountAmount, finalConsultancyFee, paymentWaived } = promo;
-  return res.status(200).json({success:true, valid, code, discountPercent, baseConsultancyFee, discountAmount, finalConsultancyFee, paymentWaived});
+  // Return the verified employee label so the customer-facing confirmation is meaningful.
+  const { valid, code, employee, discountPercent, baseConsultancyFee, discountAmount, finalConsultancyFee, paymentWaived } = promo;
+  return res.status(200).json({success:true, valid, code, employee, discountPercent, baseConsultancyFee, discountAmount, finalConsultancyFee, paymentWaived});
 };

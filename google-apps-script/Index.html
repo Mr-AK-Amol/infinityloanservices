@@ -58,7 +58,7 @@ function renderChecklist(){
  docs.push(category==='Salaried'?'Employment and income proof: '+salaried.join('; '):category==='Self-employed / Business'?'Business and income proof: '+business.join('; '):'Income source and supporting proof');
  if(/Home Loan|Property|Mortgage|Construction|Industrial Property/i.test(loan)) docs.push(...property);
  if(/Vehicle|Commercial Vehicle/i.test(loan)) docs.push('Vehicle quotation / proforma invoice','Vehicle registration / insurance details for resale, if applicable');
- if(/Machinery|Equipment|Project|Working Capital|MSME|Business|Startup|CC \\/ OD/i.test(loan)) docs.push('Project report / business plan, if available','Quotation / invoices / working capital assessment, as applicable');
+ if(/Machinery|Equipment|Project|Working Capital|MSME|Business|Startup|CC \/ OD/i.test(loan)) docs.push('Project report / business plan, if available','Quotation / invoices / working capital assessment, as applicable');
  if(/Solar/i.test(loan)) docs.push('Solar system quotation and installation details','Property ownership / roof permission proof, as applicable');
  if(/Agriculture/i.test(loan)) docs.push('Land ownership / 7-12 extract or lease proof, as applicable','Crop / farming income details, if available');
  checklist.innerHTML='<ul>'+[...new Set(docs)].map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>';

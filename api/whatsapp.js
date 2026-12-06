@@ -1,4 +1,4 @@
-const WHATSAPP_RECIPIENT = "917045408368";
+const DEFAULT_WHATSAPP_RECIPIENT = "917045408368";
 const MAX_DETAILS_CHARACTERS = 25000;
 const MAX_TEMPLATE_PARAMETER_CHARACTERS = 900;
 
@@ -14,7 +14,8 @@ module.exports = async function handler(req, res) {
     phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
     templateName: process.env.WHATSAPP_TEMPLATE_NAME,
     templateLanguage: process.env.WHATSAPP_TEMPLATE_LANGUAGE,
-    graphApiVersion: process.env.WHATSAPP_GRAPH_API_VERSION
+    graphApiVersion: process.env.WHATSAPP_GRAPH_API_VERSION,
+    recipient: process.env.WHATSAPP_RECIPIENT || DEFAULT_WHATSAPP_RECIPIENT
   };
   const missingConfig = Object.entries(config)
     .filter(([, value]) => !value)
@@ -31,6 +32,9 @@ module.exports = async function handler(req, res) {
       message: `WhatsApp is not configured. Set these server environment variables: ${missingConfig.join(", ")}.`
     });
   }
+  if (!/^\d{10,15}$/.test(config.recipient)) {
+    return res.status(500).json({ success: false, message: "WHATSAPP_RECIPIENT must be a 10–15 digit international phone number without + or spaces." });
+  }
   if (!/^v\d+\.\d+$/.test(config.graphApiVersion)) {
     return res.status(500).json({
       success: false,
@@ -46,7 +50,9 @@ module.exports = async function handler(req, res) {
     }
 
     const entries = Object.entries(payload)
-      .filter(([key]) => !key.startsWith("_") && key !== "inquiryMessage")
+      .filter(([key]) => !key.startsWith("_")
+        && key !== "inquiryMessage"
+        && !/pan|aadhaar|aadhar|passport|account number/i.test(key))
       .map(([key, value]) => {
         const label = key
           .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
@@ -84,7 +90,7 @@ module.exports = async function handler(req, res) {
           },
           body: JSON.stringify({
             messaging_product: "whatsapp",
-            to: WHATSAPP_RECIPIENT,
+            to: config.recipient,
             type: "template",
             template: {
               name: config.templateName,

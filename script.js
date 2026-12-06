@@ -14,6 +14,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const QUICK_FORM_VALIDATE_ENDPOINT = "/api/formsubmit";
   const PROMO_VALIDATE_ENDPOINT = "/api/validate-promo";
   const QUICK_FORM_SUBMISSION_TIMEOUT_MS = 20000;
+  const sendWhatsAppNotification = async payload => {
+    const response = await fetch("/api/whatsapp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success !== true) {
+      throw new Error(result.message || "Automatic WhatsApp notification could not be confirmed.");
+    }
+    return result;
+  };
 
   // Resolve any valid Indian PIN code through the live India Post directory.
   // This avoids a stale, manually maintained list of PIN codes in the website.
@@ -64,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const result = await response.json().catch(() => ({}));
         if (pinField.value.replace(/\D/g, "") !== pin) return;
         if (!response.ok || result.success !== true || !result.data) {
+          lastLookupPin = "";
           status.textContent = result.message || "PIN code not found. Please check or enter the location manually.";
           status.dataset.state = "error";
           return;
@@ -74,6 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
         status.dataset.state = "success";
       } catch (error) {
         if (error.name === "AbortError") return;
+        lastLookupPin = "";
         status.textContent = "Location lookup is temporarily unavailable. You can enter State and City manually.";
         status.dataset.state = "error";
       }
@@ -143,7 +157,14 @@ document.addEventListener("DOMContentLoaded", () => {
       modal = document.createElement("div");
       modal.id = "ilsSubmissionSuccess";
       modal.hidden = true;
-      modal.innerHTML = `<div class="ils-success-backdrop"></div><section class="ils-success-card" role="dialog" aria-modal="true" aria-labelledby="ilsSuccessTitle"><div class="ils-success-check" aria-hidden="true">✓</div><h2 id="ilsSuccessTitle">Submission Successful!</h2><p class="ils-success-subtitle">Quick Loan Inquiry has been submitted successfully.</p><strong class="ils-success-id"></strong><p class="ils-success-note">✅ Application Submitted Successfully! Thank you for submitting your application. We have received your details and will contact you soon.</p><a class="ils-success-ok" href="https://www.infinityloanservices.com/documents-upload">DOCUMENTS UPLOAD</a></section>`;
+      const successDetails = {
+        quickInquiryForm: { subtitle: "Quick Loan Inquiry submitted successfully.", action: '<a class="ils-success-ok" href="/documents-upload">DOCUMENTS UPLOAD</a>' },
+        inquiryForm: { subtitle: "Your loan application has been submitted successfully.", action: '<a class="ils-success-ok" href="/documents-upload">DOCUMENTS UPLOAD</a>' },
+        partnerForm: { subtitle: "Your partner registration has been submitted successfully.", action: '<a class="ils-success-ok" href="/">BACK TO HOME</a>' },
+        referForm: { subtitle: "Your referral has been submitted successfully.", action: '<a class="ils-success-ok" href="/">BACK TO HOME</a>' }
+      };
+      const details = successDetails[form?.id] || successDetails.quickInquiryForm;
+      modal.innerHTML = `<div class="ils-success-backdrop"></div><section class="ils-success-card" role="dialog" aria-modal="true" aria-labelledby="ilsSuccessTitle"><div class="ils-success-check" aria-hidden="true">✓</div><h2 id="ilsSuccessTitle">Submission Successful!</h2><p class="ils-success-subtitle">${details.subtitle}</p><strong class="ils-success-id"></strong><p class="ils-success-note">Thank you for submitting your details. Our team will review your submission and contact you soon.</p>${details.action}</section>`;
       const style = document.createElement("style");
       style.textContent = `#ilsSubmissionSuccess{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px}#ilsSubmissionSuccess[hidden]{display:none}#ilsSubmissionSuccess .ils-success-backdrop{position:absolute;inset:0;background:rgba(20,32,49,.58);backdrop-filter:blur(8px)}#ilsSubmissionSuccess .ils-success-card{position:relative;width:min(100%,500px);box-sizing:border-box;background:#fff;border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 24px 80px #0004;color:#132b50}#ilsSubmissionSuccess .ils-success-check{margin:0 auto 20px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#e8f7ee;color:#16834a;font-size:48px;font-weight:500}#ilsSubmissionSuccess h2{margin:0 0 12px;font-size:30px;line-height:1.18;font-weight:800;color:#132b50}#ilsSubmissionSuccess p{line-height:1.5;color:#637087;font-size:16px;margin:0}#ilsSubmissionSuccess .ils-success-subtitle{margin:0 0 22px}#ilsSubmissionSuccess .ils-success-id{display:block;background:#fffaf1;border:1px dashed #e5a83e;border-radius:13px;padding:15px 10px;margin:0 0 20px;overflow-wrap:anywhere;font-size:18px;color:#12345c}#ilsSubmissionSuccess .ils-success-note{margin:0 auto 28px;max-width:510px;font-size:21px;line-height:1.5}#ilsSubmissionSuccess .ils-success-ok{display:inline-block;min-width:282px;box-sizing:border-box;margin:0 auto;border:0;border-radius:13px;padding:13px 24px;background:#0b2f5b;color:#fff;font-weight:800;font-size:17px;text-decoration:none;text-align:center;cursor:pointer}#ilsSubmissionSuccess .ils-success-ok:hover{background:#09264a}@media(max-width:560px){#ilsSubmissionSuccess .ils-success-card{padding:30px 20px;border-radius:22px}#ilsSubmissionSuccess h2{font-size:29px}#ilsSubmissionSuccess p,#ilsSubmissionSuccess .ils-success-note{font-size:17px}#ilsSubmissionSuccess .ils-success-id{font-size:18px}#ilsSubmissionSuccess .ils-success-ok{min-width:0;width:100%;font-size:17px;padding:15px 18px}}`;
       document.head.appendChild(style);
@@ -161,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try{const data=JSON.parse(init.body); data["Application ID"]=activeSubmission.id; for(const k of Object.keys(data)){if(typeof data[k]==="string" && /inquiryMessage|message/i.test(k) && !data[k].includes(activeSubmission.id)) data[k]+=`\nApplication ID: ${activeSubmission.id}`;} init={...init,body:JSON.stringify(data)};}catch{}
     }
     const response=await originalFetch(input,init);
-    if(activeSubmission && isFormSubmitRequest(input) && response.ok){const copy=response.clone(); let ok=false; try{const result=await copy.json();ok=result.success===true||result.success==="true";}catch{} if(ok){const pending=activeSubmission; activeSubmission=null; showSubmissionSuccess(pending.form,pending.id);}}
+    if(activeSubmission && activeSubmission.form?.id !== "quickInquiryForm" && isFormSubmitRequest(input) && response.ok){const copy=response.clone(); let ok=false; try{const result=await copy.json();ok=result.success===true||result.success==="true";}catch{} if(ok){const pending=activeSubmission; activeSubmission=null; showSubmissionSuccess(pending.form,pending.id);}}
     return response;
   };
   const preloader = document.getElementById("preloader");
@@ -796,7 +817,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const syncQuickInquiryForm = () => {
       const agreed = !!paymentConsent?.checked;
       const paymentStatus = paymentStatusSelect?.value;
-      const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : 1250;
+      const selectedMode = String(promoInterest?.value || "").trim().toLowerCase();
+      const baseFee = selectedMode === "yes" ? 650 : 1250;
+      const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : baseFee;
       const paymentAccepted = finalPayable === 0
         ? paymentStatus === promoWaivedPaymentStatus
         : paymentStatus === "Paid";
@@ -936,7 +959,9 @@ document.addEventListener("DOMContentLoaded", () => {
     quickForm.addEventListener("submit", event => {
       event.preventDefault();
       if (quickSubmitting || !quickForm.reportValidity()) return;
-      const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : 1250;
+      const selectedMode = String(promoInterest?.value || "").trim().toLowerCase();
+      const baseFee = selectedMode === "yes" ? 650 : 1250;
+      const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : baseFee;
       const validPaymentStatus = finalPayable === 0
         ? paymentStatusSelect?.value === promoWaivedPaymentStatus
         : paymentStatusSelect?.value === "Paid";
@@ -950,7 +975,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = new FormData(quickForm);
       const value = name => String(data.get(name) || "").trim();
       const applicationId = window.__ilsActiveSubmissionId || activeSubmission?.id || makeApplicationId("QI", quickForm);
-      const paymentVerificationStatus = appliedPromo
+      const paymentVerificationStatus = finalPayable === 0
         ? "Not required - consultancy fee waived by promo code"
         : "Pending manual verification";
       const orderedFields = [
@@ -971,16 +996,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Promo Code", appliedPromo?.code || "Not provided"],
         ["Promo Code Employee", appliedPromo?.employee || "Not applicable"],
         ["Promo Code Status", appliedPromo ? "VALID" : "NOT APPLIED"],
-        ["Consultancy Fee Discount", appliedPromo ? "100%" : "0%"],
-        ["Discount Amount", appliedPromo ? `₹${appliedPromo.discountAmount}` : "₹0"],
-        ["Final Consultancy Fee", appliedPromo ? `₹${appliedPromo.finalConsultancyFee}` : "₹650"]
+        ["Consultancy Fee Base Amount", `₹${baseFee.toLocaleString("en-IN")}`],
+        ["Consultancy Fee Discount", appliedPromo ? `${appliedPromo.discountPercent}%` : "0%"],
+        ["Discount Amount", appliedPromo ? `₹${Number(appliedPromo.discountAmount).toLocaleString("en-IN")}` : "₹0"],
+        ["Final Consultancy Fee", `₹${finalPayable.toLocaleString("en-IN")}`]
       ];
-      const whatsappMessage = [
-        "*HELLO INFINITY LOAN SERVICES*", "---- *Quick Loan Inquiry* ----", "",
-        `Application ID: ${applicationId}`,
-        ...orderedFields.filter(([label]) => !["Terms & Conditions Consent", "Payment Verification Status"].includes(label)).map(([label, fieldValue]) => `${label}: ${fieldValue}`),
-        `Payment Verification Status: ${paymentVerificationStatus}`
-      ].join("\n");
       const emailPayload = {
         _subject: `New Infinity Loan Services Quick Inquiry - ${applicationId} - ${value("fullName")}`,
         "Application ID": applicationId
@@ -991,6 +1011,8 @@ document.addEventListener("DOMContentLoaded", () => {
         () => submissionController.abort(),
         QUICK_FORM_SUBMISSION_TIMEOUT_MS
       );
+      let validatedPayload = null;
+      let emailAccepted = false;
       const emailDelivery = fetch(QUICK_FORM_VALIDATE_ENDPOINT, {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(emailPayload), signal: submissionController.signal
@@ -999,42 +1021,62 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!response.ok || result.success !== true || !result.payload || typeof result.payload !== "object") {
           throw new Error(result.message || "Inquiry could not be verified. Please try again.");
         }
+        validatedPayload = result.payload;
         return fetch(FORM_SUBMIT_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(result.payload), signal: submissionController.signal
+          body: JSON.stringify(validatedPayload), signal: submissionController.signal
         });
       }).then(async response => {
         const result = await response.json().catch(() => ({}));
         if (!response.ok || (result.success !== true && result.success !== "true")) {
           throw new Error(result.message || "Email could not be submitted.");
         }
+        emailAccepted = true;
         return result;
       });
-      const whatsappWindow = window.open("about:blank", "_blank");
+
+      // Open a blank tab synchronously inside the submit gesture so browsers do not
+      // block the WhatsApp hand-off after the asynchronous email request completes.
+      const whatsappChatWindow = window.open("about:blank", "_blank");
+      const openPrefilledWhatsAppChat = payload => {
+        const entries = Object.entries(payload || {}).filter(([key, val]) =>
+          val !== null && val !== undefined && String(val).trim() !== "" &&
+          !/^_/.test(key) && !/consent.*(text|paragraph)/i.test(key)
+        );
+        const lines = [
+          "Hello Infinity Loan Services, I have submitted a Quick Loan Inquiry.",
+          `Application ID: ${applicationId}`,
+          ...entries.map(([key, val]) => `${key}: ${String(val).trim()}`)
+        ];
+        const message = lines.join("\\n");
+        const chatUrl = `https://wa.me/917045408368?text=${encodeURIComponent(message)}`;
+        if (whatsappChatWindow && !whatsappChatWindow.closed) {
+          whatsappChatWindow.location.href = chatUrl;
+        } else {
+          quickStatus.innerHTML = `Your inquiry email was submitted. <a href="${chatUrl}" target="_blank" rel="noopener noreferrer">Open prefilled WhatsApp chat</a> and tap Send.`;
+        }
+      };
+
       emailDelivery.then(() => {
-        const whatsappOpened = openWhatsApp(whatsappMessage, quickStatus, whatsappWindow);
-        quickEmailStatus.textContent = "Email copy was accepted by our email service.";
-        if (!whatsappOpened) quickStatus.textContent = "Email submitted successfully. WhatsApp was blocked; please use the WhatsApp contact link.";
+        quickEmailStatus.textContent = "Email notification accepted by the email service.";
+        openPrefilledWhatsAppChat(validatedPayload || emailPayload);
+        quickStatus.textContent = "Your inquiry was submitted by email. WhatsApp chat is opening with your inquiry details prefilled. Please tap Send in WhatsApp to share the message.";
+        showSubmissionSuccess(quickForm, applicationId);
       }).catch(error => {
+        if (whatsappChatWindow && !whatsappChatWindow.closed) whatsappChatWindow.close();
         const errorMessage = String(error?.message || "");
-        const hasHtmlError = /<!doctype html|<html\b|cloudflare/i.test(errorMessage);
         const safeError = submissionController.signal.aborted
-          ? "Submission timed out. The email service did not confirm delivery."
-          : hasHtmlError
-            ? "The email service returned a security challenge."
-            : errorMessage.slice(0, 240);
-        const whatsappOpened = openWhatsApp(whatsappMessage, quickStatus, whatsappWindow);
-        console.error("Quick inquiry email delivery failed:", error);
-        quickEmailStatus.textContent = safeError
-          ? `Email could not be confirmed: ${safeError}`
-          : "Email could not be confirmed.";
-        quickStatus.textContent = whatsappOpened
-          ? "Email delivery was not confirmed. Your WhatsApp message is ready; review it and tap Send."
-          : "Email delivery was not confirmed. Please retry or use WhatsApp to send your inquiry.";
+          ? "Submission timed out. Please try again."
+          : errorMessage.slice(0, 240);
+        quickEmailStatus.textContent = `Email could not be confirmed: ${safeError}`;
+        quickStatus.textContent = "Your inquiry email could not be confirmed. Please retry or contact our team.";
+        console.error("Quick inquiry email submission failed:", error);
       }).finally(() => {
         window.clearTimeout(submissionTimeout);
         quickSubmitting = false;
+        if (activeSubmission?.form === quickForm) activeSubmission = null;
+        if (window.__ilsActiveSubmissionId === applicationId) window.__ilsActiveSubmissionId = null;
         if (quickSubmit) quickSubmit.textContent = "Submit Loan Inquiry ↗";
         syncQuickInquiryForm();
       });
@@ -1151,27 +1193,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const inquiryClose = document.getElementById("inquiryClose");
   const inquiryOverlay = document.querySelector("[data-close-inquiry]");
   const whatsappNumber = "917045408368";
-  const openWhatsApp = (message, status, reservedWindow = null) => {
-    const withId = window.__ilsActiveSubmissionId && !message.includes(window.__ilsActiveSubmissionId) ? `${message}\nApplication ID: ${window.__ilsActiveSubmissionId}` : message;
-    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(withId)}`;
-    const popup = reservedWindow || window.open(url, "_blank");
-    if (reservedWindow && popup && !popup.closed) popup.location.href = url;
-    if (popup) {
-      popup.opener = null;
-      status.textContent = "WhatsApp opened with your message ready. Review it and choose whether to send.";
-      return true;
-    }
-    status.replaceChildren(
-      document.createTextNode("Your browser blocked the WhatsApp window. "),
-      Object.assign(document.createElement("a"), {
-        href: url,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        textContent: "Open your prepared message"
-      })
-    );
-    return false;
-  };
+
 
   if(inquiryModal && inquiryForm){
   let previousFocus = null;
@@ -1396,8 +1418,6 @@ document.addEventListener("DOMContentLoaded", () => {
         `Existing Loan: ${value("inqSalaryExistingLoan")}`);
       if (value("inqSalaryExistingLoan") === "Yes") lines.push(`Existing Loan Amount: ${formatAmount("inqSalaryExistingLoanAmount")}`, `Existing Monthly EMI: ${formatAmount("inqSalaryExistingEmi")}`, `Any EMI bounced in last 3 months: ${value("inqSalaryExistingEmiBounced")}`, `Recently applied for any loan: ${value("inqSalaryExistingEmiRecentApply")}`);
     }
-    const message = lines.join("\n");
-
     // Keep the existing email content and submit the same filled fields to the server-side WhatsApp API.
     const emailPayload = {
       _subject: `New Infinity Loan Services Inquiry - ${value("inqName")}`,
@@ -1417,6 +1437,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     emailPayload["Assigned Loan Expert (State-wise)"] = assignedEmployee;
     emailPayload["Language Preferred"] = value("inqPreferredLanguage");
+    emailPayload["Application ID"] = window.__ilsActiveSubmissionId || makeApplicationId("LA", inquiryForm);
     emailPayload.inquiryMessage = message;
     const sendSubmission = async endpoint => {
       const response = await fetch(endpoint, {
@@ -1441,25 +1462,24 @@ document.addEventListener("DOMContentLoaded", () => {
     status.setAttribute("aria-busy", "true");
     status.textContent = "Sending your inquiry to email and WhatsApp…";
 
-    // Open WhatsApp with a pre-filled message; the customer must tap Send.
-    const whatsappWindow = window.open("about:blank", "_blank");
-    let whatsappOpened = false;
     const emailDelivery = sendSubmission(FORM_SUBMIT_ENDPOINT);
-    emailDelivery.then(() => {
-      whatsappOpened = openWhatsApp(message, status, whatsappWindow);
+    emailDelivery.then(async () => {
       status.classList.remove("inquiry-submission-pending");
       status.removeAttribute("aria-busy");
       status.classList.add("inquiry-confirmation");
       inquiryForm.classList.add("is-submitted");
-      status.textContent = whatsappOpened
-        ? "Email request accepted. WhatsApp opened with your details prepared; review the message and tap Send."
-        : "Email request accepted. WhatsApp could not open automatically; please use the WhatsApp contact link.";
+      try {
+        await sendWhatsAppNotification(emailPayload);
+        status.textContent = "Your application was accepted by email and WhatsApp services. Our team will contact you after review.";
+      } catch (whatsappError) {
+        status.textContent = `Email was accepted, but automatic WhatsApp notification was not confirmed: ${whatsappError.message}`;
+        console.error("Full application WhatsApp notification failed:", whatsappError);
+      }
     }).catch(error => {
-      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
       status.classList.remove("inquiry-submission-pending");
       status.removeAttribute("aria-busy");
       status.classList.add("inquiry-submission-error");
-      status.textContent = `Email could not be confirmed: ${error.message}. WhatsApp ${whatsappOpened ? "is open with your details prepared; tap Send." : "could not open automatically."}`;
+      status.textContent = `Email could not be confirmed: ${error.message}. Please retry or contact our team.`;
       console.error("FormSubmit email submission failed:", error);
     }).finally(() => {
       inquirySubmitting = false;
@@ -1481,11 +1501,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const digits = mobile.value.replace(/\D/g, "");
       mobile.setCustomValidity(/^[6-9]\d{9}$/.test(digits) ? "" : "Enter a valid 10-digit Indian mobile number.");
       if (!contactForm.reportValidity()) return;
-      const message = `*Infinity Loan Services - CONTACT ENQUIRY*\n\nName: ${document.getElementById("cfFirst").value.trim()} ${document.getElementById("cfLast").value.trim()}\nEmail: ${document.getElementById("cfEmail").value.trim()}\nMobile: ${digits}\nLoan Type: ${document.getElementById("cfLoanType")?.value || "Not specified"}\nRequired Amount: ${document.getElementById("cfAmount")?.value || "Not specified"}\nCIBIL Score: ${document.getElementById("cfCibil")?.value || "Not provided (optional)"}\nMonthly Income Range: ${document.getElementById("cfIncomeRange")?.value || "Not provided (optional)"}\nEmployment / Business Type: ${document.getElementById("cfSubject").value.trim() || "Not specified"}\nMessage: ${document.getElementById("cfMessage").value.trim()}`;
       const payload = { _subject: "New Infinity Loan Services — Contact Enquiry", Name: `${document.getElementById("cfFirst").value.trim()} ${document.getElementById("cfLast").value.trim()}`, Email: document.getElementById("cfEmail").value.trim(), Mobile: digits, "Loan Type": document.getElementById("cfLoanType")?.value || "Not specified", "Required Amount": document.getElementById("cfAmount")?.value || "Not specified", "CIBIL Score": document.getElementById("cfCibil")?.value || "Not provided", "Monthly Income Range": document.getElementById("cfIncomeRange")?.value || "Not provided", "Employment / Business Type": document.getElementById("cfSubject").value.trim() || "Not specified", Message: document.getElementById("cfMessage").value.trim() };
       const emailDelivery = fetch(FORM_SUBMIT_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(prepareFormSubmitPayload(payload)) }).then(async response => { const result = await response.json().catch(() => ({})); if (!response.ok || (result.success !== true && result.success !== "true")) throw new Error(result.message || "Email submission failed"); return result; });
-      const whatsappWindow = window.open("about:blank", "_blank");
-      emailDelivery.then(() => { const opened = openWhatsApp(message, status, whatsappWindow); status.textContent = opened ? "Email notification accepted. WhatsApp message is prepared—tap Send in WhatsApp." : "Email notification accepted. WhatsApp was blocked; please use the WhatsApp contact link."; }).catch(error => { if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close(); console.error("Contact enquiry email failed:", error); status.textContent = "Email could not be confirmed; please try again or contact us directly."; });
+      emailDelivery.then(async () => {
+        try { await sendWhatsAppNotification(payload); status.textContent = "Contact enquiry accepted by email and WhatsApp services."; }
+        catch (error) { status.textContent = `Email accepted, but automatic WhatsApp notification was not confirmed: ${error.message}`; console.error("Contact enquiry WhatsApp failed:", error); }
+      }).catch(error => { console.error("Contact enquiry email failed:", error); status.textContent = "Email could not be confirmed; please try again or contact us directly."; });
     });
     mobile.addEventListener("input", () => mobile.setCustomValidity(""));
   }
@@ -1510,14 +1531,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const label = partnerForm.querySelector(`label[for="${el.id}"]`);
         return { name: el.name, label: el.name === "privacyConsent" ? "Partner Registration Consent & Declaration" : (label?.innerText || el.name).replace(/\s*\*\s*$/, "").trim(), value: el.value.trim() };
       }).filter(item => item.value);
-      const message = "*Infinity Loan Services - PARTNER REGISTRATION*\n\n" + entries.map(item => `*${item.label}:* ${item.value}`).join("\n");
-      const emailPayload = { _subject: "New Infinity Loan Services - Partner Registration", _template: "table" };
+      const emailPayload = {
+        _subject: "New Infinity Loan Services - Partner Registration",
+        _template: "table",
+        "Application ID": window.__ilsActiveSubmissionId || makeApplicationId("PR", partnerForm)
+      };
       entries.forEach(item => { emailPayload[item.label] = item.value; });
       const emailDelivery = fetch(FORM_SUBMIT_ENDPOINT, {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(prepareFormSubmitPayload(emailPayload))
       }).then(async response => { const result = await response.json().catch(() => ({})); if (!response.ok || (result.success !== true && result.success !== "true")) throw new Error(result.message || "Email submission failed"); return result; });
-      const whatsappWindow = window.open("about:blank", "_blank");
-      emailDelivery.then(() => { const opened = openWhatsApp(message, status, whatsappWindow); status.textContent = opened ? "WhatsApp is ready to send. Email submission was also accepted by SubmitForm.co." : "Email submission was accepted. WhatsApp was blocked by your browser; use the WhatsApp link if shown."; }).catch(error => { if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close(); console.error("Partner registration email failed:", error); status.textContent = "Email could not be confirmed. Please try again or contact us directly."; }).finally(() => { partnerSubmitting = false; if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Register as Loan Partner ↗"; } });
+      emailDelivery.then(async () => {
+        try { await sendWhatsAppNotification(emailPayload); status.textContent = "Partner registration accepted by email and WhatsApp services."; }
+        catch (error) { status.textContent = `Email accepted, but automatic WhatsApp notification was not confirmed: ${error.message}`; console.error("Partner registration WhatsApp failed:", error); }
+      }).catch(error => { console.error("Partner registration email failed:", error); status.textContent = "Email could not be confirmed. Please try again or contact us directly."; }).finally(() => { partnerSubmitting = false; if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Register as Loan Partner ↗"; } });
     });
     mobile.addEventListener("input", () => mobile.setCustomValidity(""));
     pincode.addEventListener("input", () => pincode.setCustomValidity(""));
