@@ -13,6 +13,111 @@ document.addEventListener("DOMContentLoaded", () => {
   const FORM_SUBMIT_ENDPOINT = "https://formsubmit.co/ajax/official.infinityloanservices@gmail.com";
   const QUICK_FORM_VALIDATE_ENDPOINT = "/api/formsubmit";
   const PROMO_VALIDATE_ENDPOINT = "/api/validate-promo";
+
+  // Resolve any valid Indian PIN code through the live India Post directory.
+  // This avoids a stale, manually maintained list of PIN codes in the website.
+  const attachPincodeLookup = (pinField, { stateField = null, cityField = null } = {}) => {
+    if (!pinField || pinField.dataset.pinLookupBound === "true") return;
+    pinField.dataset.pinLookupBound = "true";
+    pinField.inputMode = "numeric";
+    pinField.maxLength = 6;
+    let lookupTimer = null;
+    let lookupController = null;
+    let lastLookupPin = "";
+    let status = document.getElementById(`${pinField.id}Status`);
+    if (!status) {
+      status = document.createElement("small");
+      status.id = `${pinField.id}Status`;
+      status.className = "pincode-lookup-status";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      pinField.insertAdjacentElement("afterend", status);
+    }
+
+    const setFieldValue = (field, value) => {
+      if (!field || !value) return;
+      if (field.tagName === "SELECT") {
+        let option = [...field.options].find(item => item.value.trim().toLowerCase() === value.trim().toLowerCase());
+        if (!option) {
+          option = new Option(value, value, true, true);
+          field.add(option);
+        }
+        field.value = option.value;
+      } else {
+        field.value = value;
+      }
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    const lookup = async pin => {
+      lookupController?.abort();
+      lookupController = new AbortController();
+      status.textContent = "Checking PIN code…";
+      status.dataset.state = "loading";
+      try {
+        const response = await fetch(`/api/pincode?pin=${encodeURIComponent(pin)}`, {
+          method: "GET", headers: { Accept: "application/json" },
+          cache: "no-store", signal: lookupController.signal
+        });
+        const result = await response.json().catch(() => ({}));
+        if (pinField.value.replace(/\D/g, "") !== pin) return;
+        if (!response.ok || result.success !== true || !result.data) {
+          status.textContent = result.message || "PIN code not found. Please check or enter the location manually.";
+          status.dataset.state = "error";
+          return;
+        }
+        setFieldValue(stateField, result.data.state);
+        setFieldValue(cityField, result.data.district || result.data.city || result.data.division);
+        status.textContent = `Location found: ${result.data.district || result.data.city}, ${result.data.state}`;
+        status.dataset.state = "success";
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        status.textContent = "Location lookup is temporarily unavailable. You can enter State and City manually.";
+        status.dataset.state = "error";
+      }
+    };
+
+    const handleInput = () => {
+      const pin = pinField.value.replace(/\D/g, "").slice(0, 6);
+      if (pinField.value !== pin) pinField.value = pin;
+      clearTimeout(lookupTimer);
+      if (pin.length < 6) {
+        lookupController?.abort();
+        lastLookupPin = "";
+        status.textContent = pin.length ? "Enter all 6 digits to find your location." : "";
+        status.dataset.state = "";
+        return;
+      }
+      if (!/^[1-9]\d{5}$/.test(pin)) {
+        status.textContent = "Enter a valid 6-digit Indian PIN code.";
+        status.dataset.state = "error";
+        return;
+      }
+      if (pin === lastLookupPin) return;
+      lastLookupPin = pin;
+      lookupTimer = setTimeout(() => lookup(pin), 300);
+    };
+    pinField.addEventListener("input", handleInput);
+    pinField.addEventListener("change", handleInput);
+    if (pinField.value.trim()) handleInput();
+  };
+
+  attachPincodeLookup(document.getElementById("qiPincode"), {
+    stateField: document.getElementById("qiState"), cityField: document.getElementById("qiCity")
+  });
+  attachPincodeLookup(document.getElementById("inqPin"), {
+    stateField: document.getElementById("inqState"), cityField: document.getElementById("inqCity")
+  });
+  attachPincodeLookup(document.getElementById("inqBusinessPin"), {
+    cityField: document.getElementById("inqBusinessCity")
+  });
+  attachPincodeLookup(document.getElementById("inqOfficePin"), {
+    cityField: document.getElementById("inqOfficeCity")
+  });
+  attachPincodeLookup(document.getElementById("pfPin"), {
+    stateField: document.getElementById("pfState"), cityField: document.getElementById("pfCity")
+  });
   const isFormSubmitRequest = input => String(input).includes("formsubmit.co");
   // Submission confirmation + per-submission reference ID for the four requested forms.
   let activeSubmission = null;
