@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const FORM_SUBMIT_ENDPOINT = "https://formsubmit.co/ajax/official.infinityloanservices@gmail.com";
   const QUICK_FORM_VALIDATE_ENDPOINT = "/api/formsubmit";
   const PROMO_VALIDATE_ENDPOINT = "/api/validate-promo";
+  const QUICK_FORM_SUBMISSION_TIMEOUT_MS = 20000;
 
   // Resolve any valid Indian PIN code through the live India Post directory.
   // This avoids a stale, manually maintained list of PIN codes in the website.
@@ -985,9 +986,14 @@ document.addEventListener("DOMContentLoaded", () => {
         "Application ID": applicationId
       };
       orderedFields.forEach(([label, fieldValue]) => { emailPayload[label] = fieldValue; });
+      const submissionController = new AbortController();
+      const submissionTimeout = window.setTimeout(
+        () => submissionController.abort(),
+        QUICK_FORM_SUBMISSION_TIMEOUT_MS
+      );
       const emailDelivery = fetch(QUICK_FORM_VALIDATE_ENDPOINT, {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(emailPayload)
+        body: JSON.stringify(emailPayload), signal: submissionController.signal
       }).then(async response => {
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.success !== true || !result.payload || typeof result.payload !== "object") {
@@ -996,7 +1002,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return fetch(FORM_SUBMIT_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(result.payload)
+          body: JSON.stringify(result.payload), signal: submissionController.signal
         });
       }).then(async response => {
         const result = await response.json().catch(() => ({}));
@@ -1013,16 +1019,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }).catch(error => {
         const errorMessage = String(error?.message || "");
         const hasHtmlError = /<!doctype html|<html\b|cloudflare/i.test(errorMessage);
-        const safeError = hasHtmlError
-          ? "The email service returned a security challenge."
-          : errorMessage.slice(0, 240);
+        const safeError = submissionController.signal.aborted
+          ? "Submission timed out. The email service did not confirm delivery."
+          : hasHtmlError
+            ? "The email service returned a security challenge."
+            : errorMessage.slice(0, 240);
         const whatsappOpened = openWhatsApp(whatsappMessage, quickStatus, whatsappWindow);
         console.error("Quick inquiry email delivery failed:", error);
         quickEmailStatus.textContent = safeError
           ? `Email could not be confirmed: ${safeError}`
           : "Email could not be confirmed.";
-        if (whatsappOpened) quickStatus.textContent = "Email could not be confirmed. Your WhatsApp message is ready; tap Send to submit.";
+        quickStatus.textContent = whatsappOpened
+          ? "Email delivery was not confirmed. Your WhatsApp message is ready; review it and tap Send."
+          : "Email delivery was not confirmed. Please retry or use WhatsApp to send your inquiry.";
       }).finally(() => {
+        window.clearTimeout(submissionTimeout);
         quickSubmitting = false;
         if (quickSubmit) quickSubmit.textContent = "Submit Loan Inquiry ↗";
         syncQuickInquiryForm();
