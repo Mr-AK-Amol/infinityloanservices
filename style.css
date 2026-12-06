@@ -4236,7 +4236,7 @@ footer.professional-footer .footer-whatsapp-round:hover{background:#25d366;color
 .qi-final-submit:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.2)}
 .qi-payment-terms li[hidden]{display:none!important}
 @media(max-width:600px){.qi-payment-inline{grid-template-columns:1fr;padding:16px}.qi-qr-wrap{margin:0 auto;width:min(100%,320px)}.qi-payment-terms{padding:15px}.quick-inquiry-grid .qi-address-field{grid-column:auto}}
-.qi-gst-field[hidden],.qi-gst-number-field[hidden],.qi-promo-code-field[hidden],.qi-payment-inline[hidden],.qi-qr-wrap[hidden],.qi-payment-status-field[hidden]{display:none!important}
+.qi-gst-field[hidden],.qi-promo-code-field[hidden],.qi-payment-inline[hidden],.qi-qr-wrap[hidden],.qi-payment-status-field[hidden]{display:none!important}
 .qi-promo-code-field small{min-height:16px;color:#8a6b27;font-size:12px;font-weight:600;line-height:1.4}
 .qi-promo-code-field small.is-error{color:#b42318}
 .qi-promo-code-field small.is-success{color:#197044}
