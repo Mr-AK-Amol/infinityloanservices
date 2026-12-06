@@ -33,56 +33,70 @@
 <div aria-hidden="true" class="quick-inquiry-modal" id="quickInquiryModal">
   <div class="quick-inquiry-overlay" data-close-quick></div>
   <section class="quick-inquiry-card" role="dialog" aria-modal="true" aria-labelledby="quickInquiryTitle" tabindex="-1">
-    <button class="quick-inquiry-close" type="button" aria-label="Close Quick Loan Inquiry">×</button>
+    <button class="quick-inquiry-close" type="button" aria-label="Visit our site and close the inquiry form">VISIT OUR SITE</button>
     <img src="assets/infinity-logo.png" alt="Infinity Loan Services" class="quick-inquiry-logo">
     <p class="section-kicker">QUICK LOAN INQUIRY</p>
     <h2 id="quickInquiryTitle">Tell us what you need.</h2>
     <p class="quick-inquiry-intro">Share a few details and our team will contact you about suitable loan options.</p>
-    <form id="quickInquiryForm" novalidate>
-      <div class="quick-inquiry-grid">
-        <label>Full Name *<input name="fullName" autocomplete="name" required placeholder="Enter your full name"></label>
-        <label>Primary Mobile Number *<input name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label>
-        <label>State *<input name="state" required autocomplete="address-level1" placeholder="Enter your state"></label>
-        <label>City / District *<input name="city" required autocomplete="address-level2" placeholder="Enter your city or district"></label>
-        <label>Residential PIN Code *<input name="pincode" type="tel" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit residential PIN code"></label>
-        <label class="qi-address-field">Residential Address *<textarea name="residentialAddress" rows="2" required autocomplete="street-address" placeholder="Enter your complete residential address"></textarea></label>
-        <label for="loanType">Loan Type *<select name="loanType" id="loanType" required>
-          <option value="">Select loan type</option>
-          <option value="Home Loan">🏠 Home Loan</option><option value="Balance Transfer">🔄 Balance Transfer</option><option value="Top-Up Home Loan">⬆️ Top-Up Home Loan</option><option value="Mortgage Loan">🏘️ Mortgage Loan</option><option value="Salaried Personal Loan">👔 Salaried Personal Loan</option><option value="Business Loan">🏢 Business Loan</option><option value="Working Capital Loan">📈 Working Capital Loan</option><option value="MSME Loan">🏭 MSME Loan</option><option value="Vehicle &amp; Car Loan">🚗 Vehicle &amp; Car Loan</option><option value="Commercial Vehicle Loan">🚚 Commercial Vehicle Loan</option><option value="Project Finance">🏗️ Project Finance</option><option value="Industrial Property Loan">🏬 Industrial Property Loan</option><option value="Loan Against Property">🏘️ Loan Against Property</option><option value="Machinery Loan">⚙️ Machinery Loan</option><option value="Equipment Finance">🛠️ Equipment Finance</option><option value="Startup Loan">🚀 Startup Loan</option><option value="Agriculture Loan">🌾 Agriculture Loan</option><option value="Solar Loan">☀️ Solar Loan</option><option value="Doctor Loan">👨‍⚕️ Doctor Loan</option><option value="Professional Loan">💼 Professional Loan</option><option value="Construction Loan">🏗️ Construction Loan</option><option value="Equity Funding">🤝 Equity Funding</option><option value="CC / OD Loan">💼 CC / OD Loan</option><option value="Private Funding">💰 Private Funding</option>
-        </select></label>
-        <label>Required Loan Amount (₹) *<input name="loanAmount" type="number" min="1" step="1" required placeholder="Enter amount"></label>
-        <label>Email ID *<input name="email" type="email" required autocomplete="email" placeholder="Enter your email address"></label>
-        <label>PAN No. *<input name="panNo" type="text" minlength="10" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" required autocomplete="off" placeholder="ABCDE1234F" title="Enter a valid 10-character PAN number (e.g. ABCDE1234F)" style="text-transform:uppercase"></label>
-        <label>Employment Type *<select name="employmentType" required><option value="">Select employment type</option><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Other</option></select></label>
-        <label>CIBIL Issue? *<select name="cibilIssue" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
-        <label>GST Registered? *<select name="gstRegistered" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
-        <label>Company / Firm Type *<select name="companyFirmType" required><option value="">Select company / firm type</option><option value="Partnership Firm">Partnership Firm</option><option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option><option value="Private Limited Company (Pvt. Ltd.)">Private Limited Company (Pvt. Ltd.)</option><option value="Public Limited Company">Public Limited Company</option><option value="One Person Company (OPC)">One Person Company (OPC)</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="Limited Company (Ltd.)">Limited Company (Ltd.)</option></select></label>
-        <label for="qiPromoInterest">Do You Have a Promo Code? *<select name="promoCodeInterest" id="qiPromoInterest" required><option value="No" selected>NO</option><option value="Yes">YES</option></select></label>
-        <label class="qi-promo-code-field" for="qiPromoCode" hidden>Enter Promo Code *<input name="promoCode" id="qiPromoCode" type="text" maxlength="10" autocomplete="off" aria-describedby="qiPromoStatus"><small id="qiPromoStatus" aria-live="polite" role="status"></small></label>
-      </div>
-      <section class="qi-payment-terms" aria-labelledby="qiTermsTitle">
-        <h3 id="qiTermsTitle">Terms &amp; Conditions</h3>
-        <ol>
-          <li><strong>Professional Consultancy Charges:</strong> A consultancy fee, inclusive of applicable GST, applies for professional loan application guidance, documentation assistance and related support. The applicable fee is shown before payment. A valid promotional code may provide a discount on the consultancy fee only.</li>
-          <li><strong>Bank Login Fee:</strong> Bank login fees or property-related fees, if applicable, shall be charged by the concerned bank, lender, NBFC or financial institution according to its policies and shall be paid directly to that institution.</li>
-          <li><strong>Professional Fees and Lender Deductions:</strong> Infinity Loan Services may charge professional service fees of up to 3% of the final sanctioned loan amount. This fee is solely for services provided by Infinity Loan Services and is payable to Infinity Loan Services; it is separate from all bank, lender, NBFC or financial institution charges. After sanction, any applicable processing fees, insurance premiums or other lender-authorized deductions may be deducted by the concerned bank, lender, NBFC or financial institution from the sanctioned loan amount, in accordance with its policies.</li>
-          <li>Loan approval is solely subject to the eligibility criteria, credit policies, verification procedures and final decision of the concerned Bank, NBFC or Financial Institution. Infinity Loan Services does not guarantee loan approval or disbursement.</li>
-          <li>When a consultancy fee payment is due, retain your payment confirmation. Our team may request payment proof through an official Infinity Loan Services communication channel. Payment is subject to verification.</li>
-          <li><strong>Loan Rejection &amp; Customer Grievance Policy:</strong> If a loan application is rejected, genuine feedback and lawful complaints may be raised through our official communication channels. Customers agree not to publish false, misleading or defamatory statements about Infinity Loan Services, its services or representatives.</li>
-        </ol>
-        <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to the Terms &amp; Conditions, including the applicable consultancy fee and professional and bank service fees.</span></label>
-      </section>
-      <section class="qi-payment-inline" aria-labelledby="qiPaymentInlineTitle">
-        <div class="qi-payment-inline-copy"><p class="section-kicker">PAYMENT</p><h3 id="qiPaymentInlineTitle">Pay ₹650 consultancy fee</h3><p id="qiPaymentInstructions">Use the official Infinity Loan Services payment QR code to pay exactly ₹650, including GST. Keep the transaction confirmation for verification.</p><p class="qi-payment-verification">A valid promo code discounts only the consultancy fee. Loan amount, processing fees, bank charges, GST on other charges and third-party charges are not discounted. Payment is subject to verification by Infinity Loan Services. Never pay any person or account without confirming through our official contact channels.</p></div>
-        <div class="qi-qr-wrap" id="qiPaymentQrWrap" aria-label="PhonePe payment QR code"><img class="qi-payment-qr-image" src="assets/infinity-payment-qr.webp" alt="Scan this PhonePe QR code to pay the consultancy fee" loading="lazy"></div>
-      </section>
-      <label class="qi-payment-status-field" for="qiPaymentStatusSelect">Payment Status *<select id="qiPaymentStatusSelect" name="paymentStatus" required><option value="">Select payment status</option><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option><option value="Waived by Promo Code" hidden>Waived by Promo Code</option></select><small>Select Paid after completing payment. Payment is still subject to manual verification.</small></label>
-      <div class="qi-contact-help"><strong>Have any form-related or payment-related queries?</strong><span>Contact Founder &amp; Director <b>Aamin Khan</b>: <a href="tel:+917045408368">+91 70454 08368</a></span><div class="qi-contact-actions"><a href="tel:+917045408368">☎ Call Now</a><a href="https://wa.me/917045408368" target="_blank" rel="noopener">◉ WhatsApp</a></div></div>
-      <div class="qi-action-row"><button class="quick-inquiry-submit qi-final-submit" type="submit" id="qiFinalSubmit" disabled>Submit Loan Inquiry <span>↗</span></button></div>
-      <p class="quick-inquiry-status" id="qiPaymentStatus" aria-live="polite" role="status">Agree to the terms and mark payment as Paid to enable submission.</p>
-      <p class="quick-inquiry-status" id="quickInquiryStatus" aria-live="polite" role="status"></p>
-      <p class="quick-inquiry-status" id="quickInquiryEmailStatus" aria-live="polite" role="status"></p>
-    </form>
+    <form id="quickInquiryForm">
+        <div class="quick-inquiry-grid">
+          <label>Full Name *<input name="fullName" autocomplete="name" required placeholder="Enter your full name"></label>
+          <label>Primary Mobile Number *<input name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label>
+          <label>Residential PIN Code *<input name="pincode" id="qiPincode" type="tel" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit residential PIN code" aria-describedby="qiPinStatus"><small id="qiPinStatus" aria-live="polite" role="status"></small></label>
+          <label>State *<input name="state" id="qiState" required autocomplete="address-level1" placeholder="Auto-filled from PIN code"></label>
+          <label>City / District *<input name="city" id="qiCity" required autocomplete="address-level2" placeholder="Auto-filled from PIN code"></label>
+          <label class="qi-address-field">Residential Address *<textarea name="residentialAddress" rows="2" required autocomplete="street-address" placeholder="Enter your complete residential address"></textarea></label>
+          <label for="loanType">Loan Type *<select name="loanType" id="loanType" required><option value="">Select loan type</option><option value="Home Loan">🏠 Home Loan</option><option value="Balance Transfer">🔄 Balance Transfer</option><option value="Top-Up Home Loan">⬆️ Top-Up Home Loan</option><option value="Mortgage Loan">🏘️ Mortgage Loan</option><option value="Salaried Personal Loan">👔 Salaried Personal Loan</option><option value="Business Loan">🏢 Business Loan</option><option value="Working Capital Loan">📈 Working Capital Loan</option><option value="MSME Loan">🏭 MSME Loan</option><option value="Vehicle & Car Loan">🚗 Vehicle & Car Loan</option><option value="Commercial Vehicle Loan">🚚 Commercial Vehicle Loan</option><option value="Project Finance">🏗️ Project Finance</option><option value="Industrial Property Loan">🏬 Industrial Property Loan</option><option value="Loan Against Property">🏘️ Loan Against Property</option><option value="Machinery Loan">⚙️ Machinery Loan</option><option value="Equipment Finance">🛠️ Equipment Finance</option><option value="Startup Loan">🚀 Startup Loan</option><option value="Agriculture Loan">🌾 Agriculture Loan</option><option value="Solar Loan">☀️ Solar Loan</option><option value="Doctor Loan">👨‍⚕️ Doctor Loan</option><option value="Professional Loan">💼 Professional Loan</option><option value="Construction Loan">🏗️ Construction Loan</option><option value="Equity Funding">🤝 Equity Funding</option><option value="CC / OD Loan">💼 CC / OD Loan</option><option value="Private Funding">💰 Private Funding</option></select></label>
+          <label>Required Loan Amount (₹) *<input name="loanAmount" type="number" min="1" required placeholder="Enter amount"></label>
+          <label>Email ID *<input name="email" type="email" required autocomplete="email" placeholder="Enter your email address"></label>
+          <label>PAN No. *<input name="panNo" type="text" required minlength="10" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" title="Enter a valid 10-character PAN number (e.g. ABCDE1234F)" autocomplete="off" placeholder="ABCDE1234F" style="text-transform:uppercase"></label>
+          <label>Employment Type *<select name="employmentType" required><option value="">Select employment type</option><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Other</option></select></label>
+          <label>CIBIL Issue? *<select name="cibilIssue" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
+          <label class="qi-gst-field" hidden>GST Registered? *<select name="gstRegistered"><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
+          <label class="qi-company-field">Company / Firm Type *<select name="companyFirmType"><option value="">Select company / firm type</option><option value="Partnership Firm">Partnership Firm</option><option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option><option value="Private Limited Company (Pvt. Ltd.)">Private Limited Company (Pvt. Ltd.)</option><option value="Public Limited Company">Public Limited Company</option><option value="One Person Company (OPC)">One Person Company (OPC)</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="Limited Company (Ltd.)">Limited Company (Ltd.)</option></select></label>
+          <label for="qiPromoInterest">Do You Have a Promo Code? *<select name="promoCodeInterest" id="qiPromoInterest" required><option value="" selected>Select an option</option><option value="Yes">YES</option><option value="No">NO</option><option value="Aamin Khan">AAMIN KHAN</option></select></label>
+          <label class="qi-promo-code-field" for="qiPromoCode" hidden><span id="qiPromoLabel">Enter YES Promo Code (Required)</span><input name="promoCode" id="qiPromoCode" type="text" maxlength="13" autocomplete="off" aria-describedby="qiPromoStatus" placeholder="Enter the correct promo code provided to you"><small id="qiPromoStatus" aria-live="polite" role="status"></small></label>
+        </div>
+        <section class="qi-payment-terms" aria-labelledby="qiTermsTitle">
+          <h3 id="qiTermsTitle">INFINITY LOAN SERVICES</h3>
+          <p><strong>TERMS &amp; CONDITIONS</strong></p>
+          <ol>
+            <li><strong>Consultancy Fee:</strong> The applicable consultancy fee, inclusive of GST, shall be ₹<span id="qiTermsFinalAmount">[FINAL APPLICABLE AMOUNT]</span>. This amount is charged solely by Infinity Loan Services for loan consultancy, guidance and documentation assistance. The final payable amount will be displayed before payment.</li>
+            <li><strong>Bank / NBFC / Lender Charges:</strong> The consultancy fee paid to Infinity Loan Services does not include any additional charges that may be imposed by Banks, NBFCs or other financial institutions. Any subsequent charges, including login fees, processing fees, valuation fees, legal fees, or other lender-related charges, shall depend entirely on the respective Bank/NBFC/Lender and shall be payable separately as applicable.</li>
+            <li><strong>Professional Fees:</strong> Infinity Loan Services may charge up to 3% of the sanctioned loan amount, subject to prior customer consent and disclosure of applicable GST and payment terms.</li>
+            <li><strong>Loan Approval:</strong> Approval and disbursement are solely at the discretion of the concerned Bank/NBFC. No guarantee is provided.</li>
+            <li><strong>Payment Verification:</strong> Customers must share the payment screenshot showing the final applicable consultancy fee with Aamin Khan through the official WhatsApp contact. Payments are subject to verification. No payment is required if the final payable amount is ₹0.</li>
+            <li><strong>Refund Policy:</strong> Refunds shall be considered based on services provided. Duplicate or excess payments shall be refunded after verification.</li>
+            <li><strong>Privacy:</strong> Customer information and documents shall be handled confidentially and shared for legitimate loan-related purposes in accordance with applicable laws.</li>
+            <li><strong>Grievances:</strong> Genuine complaints and lawful reviews are respected. Knowingly false or defamatory statements are discouraged. Customers retain their legal rights.</li>
+            <li><strong>Acceptance:</strong> By availing of the services and making the applicable consultancy fee payment, the customer acknowledges and agrees to these Terms &amp; Conditions.</li>
+          </ol>
+          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to these Terms &amp; Conditions. Any applicable promotional discount will be applied to the prevailing consultancy fee.</span></label>
+        </section>
+        <section class="qi-payment-inline" aria-labelledby="qiPaymentInlineTitle" hidden>
+          <div class="qi-payment-inline-copy">
+            <p class="section-kicker">PAYMENT</p>
+            <h3 id="qiPaymentInlineTitle">Enter PIN code to calculate your consultancy fee</h3>
+            <p id="qiPaymentInstructions">Select YES, NO or AAMIN KHAN. For YES/AAMIN KHAN, verify a promo code to reveal the payment QR.</p>
+            <p class="qi-payment-verification">A valid promo code discounts only the consultancy fee. Loan amount, processing fees, bank charges, GST on other charges and third-party charges are not discounted. Payment is subject to verification by Infinity Loan Services. Never pay any person or account without confirming through our official contact channels.</p>
+          </div>
+          <div class="qi-qr-wrap" id="qiPaymentQrWrap" hidden aria-label="Infinity Loan Services UPI payment QR code"><img id="qiDynamicQr" src="assets/payment-qr.webp" data-upi-id="9028346900@rapl" alt="Scan this Infinity Loan Services dynamic UPI QR code"><p id="qiQrAmountText">Scan to pay the exact consultancy fee shown above.</p></div>
+        </section>
+        <label class="qi-payment-status-field" for="qiPaymentStatusSelect">Payment Status *
+          <select id="qiPaymentStatusSelect" name="paymentStatus" required>
+            <option value="">Select payment status</option>
+            <option value="Unpaid">Unpaid</option>
+            <option value="Paid">Paid</option>
+            <option value="Waived by Promo Code" hidden>Waived by Promo Code</option>
+          </select>
+          <small>Select Paid after completing payment. Payment is still subject to manual verification.</small>
+        </label>
+        <div class="qi-contact-help"><strong>Have any form-related or payment-related queries?</strong><span>Contact Founder &amp; Director <b>Aamin Khan</b>: <a href="tel:+919028346900">+91 9028346900</a></span><div class="qi-contact-actions"><a href="tel:+919028346900"><span aria-hidden="true">☎</span> Call Now</a><a href="https://wa.me/919028346900" target="_blank" rel="noopener"><span aria-hidden="true">◉</span> WhatsApp</a></div></div>
+        <div class="qi-action-row">
+          <button class="quick-inquiry-submit qi-final-submit" type="submit" id="qiFinalSubmit" disabled>Submit Form <span>↗</span></button>
+        </div>
+        <p class="quick-inquiry-status" id="qiPaymentStatus" aria-live="polite" role="status">Agree to the terms to enable submission.</p>
+      </form>
   </section>
 </div>
 <div class="preloader" id="preloader">
