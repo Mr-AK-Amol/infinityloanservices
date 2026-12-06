@@ -667,8 +667,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const quickForm = document.getElementById("quickInquiryForm");
   if (quickModal && quickForm) {
     const quickCard = quickModal.querySelector(".quick-inquiry-card");
-    const quickStatus = document.getElementById("quickInquiryStatus");
-    const quickEmailStatus = document.getElementById("quickInquiryEmailStatus");
+    // Keep submission feedback elements present even if an older cached HTML page is served.
+    const ensureQuickStatus = (id, className) => {
+      let element = document.getElementById(id);
+      if (!element) {
+        element = document.createElement("p");
+        element.id = id;
+        element.className = className;
+        element.setAttribute("role", "status");
+        element.setAttribute("aria-live", "polite");
+        const actions = quickForm.querySelector(".qi-action-row");
+        if (actions) actions.insertAdjacentElement("afterend", element);
+        else quickForm.appendChild(element);
+      }
+      return element;
+    };
+    const quickStatus = ensureQuickStatus("quickInquiryStatus", "quick-inquiry-status");
+    const quickEmailStatus = ensureQuickStatus("quickInquiryEmailStatus", "quick-inquiry-email-status");
     const quickSubmit = quickForm.querySelector('button[type="submit"]');
     const quickPanInput = quickForm.querySelector('input[name="panNo"]');
     const employmentTypeSelect = quickForm.elements.namedItem("employmentType");
@@ -958,6 +973,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     quickForm.addEventListener("submit", event => {
       event.preventDefault();
+      if (window.location.protocol === "file:") {
+        if (quickStatus) quickStatus.textContent = "Form submission requires the hosted website or a local Vercel server; opening index.html directly cannot access the form API.";
+        return;
+      }
       if (quickSubmitting || !quickForm.reportValidity()) return;
       const selectedMode = String(promoInterest?.value || "").trim().toLowerCase();
       const baseFee = selectedMode === "yes" ? 650 : 1250;
@@ -969,8 +988,8 @@ document.addEventListener("DOMContentLoaded", () => {
       quickSubmitting = true;
       syncQuickInquiryForm();
       if (quickSubmit) quickSubmit.textContent = "Submitting…";
-      quickStatus.textContent = "";
-      quickEmailStatus.textContent = "";
+      if (quickStatus) quickStatus.textContent = "";
+      if (quickEmailStatus) quickEmailStatus.textContent = "";
 
       const data = new FormData(quickForm);
       const value = name => String(data.get(name) || "").trim();
@@ -1053,15 +1072,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const chatUrl = `https://wa.me/917045408368?text=${encodeURIComponent(message)}`;
         if (whatsappChatWindow && !whatsappChatWindow.closed) {
           whatsappChatWindow.location.href = chatUrl;
+          if (quickStatus) quickStatus.textContent = "Your inquiry email was submitted. WhatsApp is opening with your details prefilled; tap Send there.";
         } else {
-          quickStatus.innerHTML = `Your inquiry email was submitted. <a href="${chatUrl}" target="_blank" rel="noopener noreferrer">Open prefilled WhatsApp chat</a> and tap Send.`;
+          if (quickStatus) quickStatus.innerHTML = `Your inquiry email was submitted. <a href="${chatUrl}" target="_blank" rel="noopener noreferrer">Open prefilled WhatsApp chat</a> and tap Send.`;
         }
       };
 
       emailDelivery.then(() => {
-        quickEmailStatus.textContent = "Email notification accepted by the email service.";
+        if (quickEmailStatus) quickEmailStatus.textContent = "Email notification accepted by the email service.";
         openPrefilledWhatsAppChat(validatedPayload || emailPayload);
-        quickStatus.textContent = "Your inquiry was submitted by email. WhatsApp chat is opening with your inquiry details prefilled. Please tap Send in WhatsApp to share the message.";
+        if (quickStatus) quickStatus.textContent = "Your inquiry was submitted by email. WhatsApp chat is opening with your inquiry details prefilled. Please tap Send in WhatsApp to share the message.";
         showSubmissionSuccess(quickForm, applicationId);
       }).catch(error => {
         if (whatsappChatWindow && !whatsappChatWindow.closed) whatsappChatWindow.close();
@@ -1069,8 +1089,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const safeError = submissionController.signal.aborted
           ? "Submission timed out. Please try again."
           : errorMessage.slice(0, 240);
-        quickEmailStatus.textContent = `Email could not be confirmed: ${safeError}`;
-        quickStatus.textContent = "Your inquiry email could not be confirmed. Please retry or contact our team.";
+        if (quickEmailStatus) quickEmailStatus.textContent = `Email could not be confirmed: ${safeError}`;
+        if (quickStatus) quickStatus.textContent = "Your inquiry email could not be confirmed. Please retry or contact our team.";
         console.error("Quick inquiry email submission failed:", error);
       }).finally(() => {
         window.clearTimeout(submissionTimeout);
