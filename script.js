@@ -1026,6 +1026,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const incomeSourceSelect = document.getElementById("inqIncomeSource");
   const businessFields = document.getElementById("businessFields");
   const salariedFields = document.getElementById("salariedFields");
+  const gstFields = document.getElementById("gstFields");
   const setSectionVisibility = (section, visible) => {
     if (!section) return;
     section.hidden = !visible;
@@ -1082,6 +1083,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const source = incomeSourceSelect?.value;
     setSectionVisibility(businessFields, source === "Business Owner / Self Employed");
     setSectionVisibility(salariedFields, source === "Salaried Person");
+    setSectionVisibility(gstFields, source === "Business Owner / Self Employed");
   };
   incomeSourceSelect?.addEventListener("change", refreshIncomeSections);
   const loanTypeSelect = document.getElementById("inqLoanType");
@@ -1280,18 +1282,26 @@ document.addEventListener("DOMContentLoaded", () => {
       return raw !== undefined && raw !== "" ? "₹" + Number(raw).toLocaleString("en-IN") : "Not provided";
     };
     const stateEmployeeMap = {
-      // AMOL KINIKAR
-      "Madhya Pradesh": "AMOL KINIKAR", "Rajasthan": "AMOL KINIKAR", "Gujarat": "AMOL KINIKAR", "Bihar": "AMOL KINIKAR", "Andhra Pradesh": "AMOL KINIKAR",
-      // KAUSHAL MARATHE
-      "Maharashtra": "KAUSHAL MARATHE", "Uttar Pradesh": "KAUSHAL MARATHE", "Tamil Nadu": "KAUSHAL MARATHE", "West Bengal": "KAUSHAL MARATHE", "Karnataka": "KAUSHAL MARATHE",
-      // DILIP KHANDAGALE
-      "Telangana": "DILIP KHANDAGALE", "Odisha": "DILIP KHANDAGALE", "Punjab": "DILIP KHANDAGALE", "Haryana": "DILIP KHANDAGALE", "Kerala": "DILIP KHANDAGALE",
-      // MUBARAK HUSSAIN
-      "Jharkhand": "MUBARAK HUSSAIN", "Assam": "MUBARAK HUSSAIN", "Delhi": "MUBARAK HUSSAIN", "Chhattisgarh": "MUBARAK HUSSAIN", "Uttarakhand": "MUBARAK HUSSAIN",
-      // SAKSHI BHOKARE
-      "Himachal Pradesh": "SAKSHI BHOKARE", "Goa": "SAKSHI BHOKARE", "Chandigarh": "SAKSHI BHOKARE", "Arunachal Pradesh": "SAKSHI BHOKARE", "Dadra and Nagar Haveli and Daman and Diu": "SAKSHI BHOKARE"
+      "Andhra Pradesh": "AMOL KINIKAR", "Gujarat": "AMOL KINIKAR", "Haryana": "AMOL KINIKAR",
+      "Karnataka": "AMOL KINIKAR", "Kerala": "AMOL KINIKAR", "Maharashtra": "AMOL KINIKAR",
+      "Tamil Nadu": "AMOL KINIKAR", "Telangana": "AMOL KINIKAR", "Uttar Pradesh": "AMOL KINIKAR",
+      "West Bengal": "AMOL KINIKAR", "Chandigarh": "AMOL KINIKAR",
+      "Delhi (National Capital Territory)": "AMOL KINIKAR", "Delhi": "AMOL KINIKAR",
+      "NCT of Delhi": "AMOL KINIKAR", "National Capital Territory of Delhi": "AMOL KINIKAR",
+      "Assam": "KAUSHAL MARATHE", "Bihar": "KAUSHAL MARATHE", "Chhattisgarh": "KAUSHAL MARATHE",
+      "Goa": "KAUSHAL MARATHE", "Jharkhand": "KAUSHAL MARATHE", "Madhya Pradesh": "KAUSHAL MARATHE",
+      "Odisha": "KAUSHAL MARATHE", "Punjab": "KAUSHAL MARATHE", "Rajasthan": "KAUSHAL MARATHE",
+      "Uttarakhand": "KAUSHAL MARATHE",
+      "Dadra and Nagar Haveli and Daman and Diu": "KAUSHAL MARATHE", "Puducherry": "KAUSHAL MARATHE",
+      "Orissa": "KAUSHAL MARATHE", "Uttaranchal": "KAUSHAL MARATHE", "Pondicherry": "KAUSHAL MARATHE",
+      "Dadra and Nagar Haveli": "KAUSHAL MARATHE", "Daman and Diu": "KAUSHAL MARATHE",
+      "Arunachal Pradesh": "MUBARAK HUSSAIN", "Himachal Pradesh": "MUBARAK HUSSAIN",
+      "Manipur": "MUBARAK HUSSAIN", "Meghalaya": "MUBARAK HUSSAIN", "Mizoram": "MUBARAK HUSSAIN",
+      "Nagaland": "MUBARAK HUSSAIN", "Sikkim": "MUBARAK HUSSAIN", "Tripura": "MUBARAK HUSSAIN",
+      "Andaman and Nicobar Islands": "MUBARAK HUSSAIN", "Jammu and Kashmir": "MUBARAK HUSSAIN",
+      "Ladakh": "MUBARAK HUSSAIN", "Lakshadweep": "MUBARAK HUSSAIN"
     };
-    const assignedEmployee = stateEmployeeMap[value("inqState")] || "Not assigned – state mapping required";
+    const assignedEmployee = stateEmployeeMap[value("inqState")] || "Not assigned";
     const lines = [
       "*Infinity Loan Services - NEW INQUIRY*", "",
       `*NAME:* *${value("inqName")}*`,
@@ -1406,9 +1416,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Open WhatsApp with a pre-filled message; the customer must tap Send.
     const whatsappWindow = window.open("about:blank", "_blank");
+    let whatsappOpened = false;
     const emailDelivery = sendSubmission(FORM_SUBMIT_ENDPOINT);
     emailDelivery.then(() => {
-      const whatsappOpened = openWhatsApp(message, status, whatsappWindow);
+      whatsappOpened = openWhatsApp(message, status, whatsappWindow);
       status.classList.remove("inquiry-submission-pending");
       status.removeAttribute("aria-busy");
       status.classList.add("inquiry-confirmation");
