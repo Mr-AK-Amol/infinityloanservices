@@ -649,6 +649,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const quickEmailStatus = document.getElementById("quickInquiryEmailStatus");
     const quickSubmit = quickForm.querySelector('button[type="submit"]');
     const quickPanInput = quickForm.querySelector('input[name="panNo"]');
+    const employmentTypeSelect = quickForm.elements.namedItem("employmentType");
+    const gstRegistrationField = quickForm.querySelector(".qi-gst-field");
+    const gstRegistrationSelect = quickForm.elements.namedItem("gstRegistered");
+    const gstNumberField = quickForm.querySelector(".qi-gst-number-field");
+    const gstNumberInput = quickForm.elements.namedItem("gstNumber");
     quickPanInput?.addEventListener("input", () => {
       const cursor = quickPanInput.selectionStart;
       quickPanInput.value = quickPanInput.value.toUpperCase();
@@ -808,6 +813,25 @@ document.addEventListener("DOMContentLoaded", () => {
         else paymentStatusMessage.textContent = "Payment marked as Paid; it is still subject to manual verification.";
       }
     };
+    const refreshQuickGstFields = () => {
+      const showGstRegistration = !!employmentTypeSelect?.value && employmentTypeSelect.value !== "Salaried";
+      if (gstRegistrationField) gstRegistrationField.hidden = !showGstRegistration;
+      if (gstRegistrationSelect) gstRegistrationSelect.required = showGstRegistration;
+      const showGstNumber = showGstRegistration && gstRegistrationSelect?.value === "Yes";
+      if (gstNumberField) gstNumberField.hidden = !showGstNumber;
+      if (gstNumberInput) {
+        gstNumberInput.required = showGstNumber;
+        if (!showGstNumber) gstNumberInput.value = "";
+      }
+      if (!showGstRegistration && gstRegistrationSelect) gstRegistrationSelect.value = "";
+      syncQuickInquiryForm();
+    };
+    employmentTypeSelect?.addEventListener("change", refreshQuickGstFields);
+    gstRegistrationSelect?.addEventListener("change", refreshQuickGstFields);
+    gstNumberInput?.addEventListener("input", () => {
+      gstNumberInput.value = gstNumberInput.value.toUpperCase().replace(/\s/g, "").slice(0, 15);
+    });
+    refreshQuickGstFields();
     const refreshPromoCode = () => {
       const promoMode = String(promoInterest.value || "").trim().toLowerCase();
       const wantsPromo = promoMode === "yes" || promoMode === "aamin khan";
@@ -947,7 +971,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Loan Type", value("loanType")], ["Required Loan Amount (₹)", formatQuickLoanAmount(value("loanAmount"))],
         ["Email ID", value("email")], ["PAN No.", value("panNo").toUpperCase()],
         ["Employment Type", value("employmentType")], ["CIBIL Issue?", value("cibilIssue")],
-        ["GST Registered?", value("gstRegistered")], ["Company / Firm Type", value("companyFirmType")],
+        ...(value("employmentType") !== "Salaried" ? [
+          ["GST Registered?", value("gstRegistered")],
+          ["GST Number", value("gstRegistered") === "Yes" ? value("gstNumber") : "Not applicable"]
+        ] : []),
+        ["Company / Firm Type", value("companyFirmType")],
         ["Payment Status", value("paymentStatus")], ["Payment Verification Status", paymentVerificationStatus],
         ["Terms & Conditions Consent", paymentConsent.checked ? "Agreed" : "Not agreed"],
         ["Do You Have a Promo Code", promoInterest.value],
