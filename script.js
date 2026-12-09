@@ -1064,11 +1064,21 @@ document.addEventListener("DOMContentLoaded", () => {
           !/^_/.test(key) && !/consent.*(text|paragraph)/i.test(key)
         );
         const lines = [
-          "Hello Infinity Loan Services, I have submitted a Quick Loan Inquiry.",
-          `Application ID: ${applicationId}`,
-          ...entries.map(([key, val]) => `${key}: ${String(val).trim()}`)
+          "*INFINITY LOAN SERVICES*",
+          "*NEW QUICK LOAN INQUIRY*",
+          "━━━━━━━━━━━━━━━━━━━━",
+          `*Application ID:* ${applicationId}`,
+          "",
+          "*CUSTOMER DETAILS*",
+          ...entries
+            .filter(([key]) => !/^application id$/i.test(key))
+            .map(([key, val]) => `*${String(key).trim()}:* ${String(val).trim()}`),
+          "",
+          "━━━━━━━━━━━━━━━━━━━━",
+          "Please review this inquiry and contact the customer."
         ];
-        const message = lines.join("\\n");
+        // Use actual newline characters so WhatsApp displays each field on its own line.
+        const message = lines.join("\n");
         const chatUrl = `https://wa.me/917045408368?text=${encodeURIComponent(message)}`;
         if (whatsappChatWindow && !whatsappChatWindow.closed) {
           whatsappChatWindow.location.href = chatUrl;
