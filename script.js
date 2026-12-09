@@ -1025,40 +1025,9 @@ document.addEventListener("DOMContentLoaded", () => {
         "Application ID": applicationId
       };
       orderedFields.forEach(([label, fieldValue]) => { emailPayload[label] = fieldValue; });
-      const submissionController = new AbortController();
-      const submissionTimeout = window.setTimeout(
-        () => submissionController.abort(),
-        QUICK_FORM_SUBMISSION_TIMEOUT_MS
-      );
-      let validatedPayload = null;
-      let emailAccepted = false;
-      const emailDelivery = fetch(QUICK_FORM_VALIDATE_ENDPOINT, {
-        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(emailPayload), signal: submissionController.signal
-      }).then(async response => {
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success !== true || !result.payload || typeof result.payload !== "object") {
-          throw new Error(result.message || "Inquiry could not be verified. Please try again.");
-        }
-        validatedPayload = result.payload;
-        return fetch(FORM_SUBMIT_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(validatedPayload), signal: submissionController.signal
-        });
-      }).then(async response => {
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || (result.success !== true && result.success !== "true")) {
-          throw new Error(result.message || "Email could not be submitted.");
-        }
-        emailAccepted = true;
-        return result;
-      });
-
-      // Open a blank tab synchronously inside the submit gesture so browsers do not
-      // block the WhatsApp hand-off after the asynchronous email request completes.
-      const whatsappChatWindow = window.open("about:blank", "_blank");
-      const openPrefilledWhatsAppChat = payload => {
+      // Build the WhatsApp hand-off from the already validated browser form data.
+      // Open it immediately during the submit gesture; email validation/delivery runs independently.
+      const buildQuickWhatsAppUrl = payload => {
         const entries = Object.entries(payload || {}).filter(([key, val]) =>
           val !== null && val !== undefined && String(val).trim() !== "" &&
           !/^_/.test(key) && !/consent.*(text|paragraph)/i.test(key)
@@ -1077,30 +1046,53 @@ document.addEventListener("DOMContentLoaded", () => {
           "━━━━━━━━━━━━━━━━━━━━",
           "Please review this inquiry and contact the customer."
         ];
-        // Use actual newline characters so WhatsApp displays each field on its own line.
-        const message = lines.join("\n");
-        const chatUrl = `https://wa.me/917045408368?text=${encodeURIComponent(message)}`;
-        if (whatsappChatWindow && !whatsappChatWindow.closed) {
-          whatsappChatWindow.location.href = chatUrl;
-          if (quickStatus) quickStatus.textContent = "Your inquiry email was submitted. WhatsApp is opening with your details prefilled; tap Send there.";
-        } else {
-          if (quickStatus) quickStatus.innerHTML = `Your inquiry email was submitted. <a href="${chatUrl}" target="_blank" rel="noopener noreferrer">Open prefilled WhatsApp chat</a> and tap Send.`;
-        }
+        return `https://wa.me/917045408368?text=${encodeURIComponent(lines.join("\n"))}`;
       };
+      const chatUrl = buildQuickWhatsAppUrl(emailPayload);
+      const whatsappChatWindow = window.open(chatUrl, "_blank");
+      if (quickStatus) {
+        quickStatus.innerHTML = whatsappChatWindow
+          ? "WhatsApp opened with your inquiry details. Please tap <strong>Send</strong> in WhatsApp. Email notification is processing separately."
+          : `WhatsApp is ready. <a href="${chatUrl}" target="_blank" rel="noopener noreferrer">Open prefilled WhatsApp chat</a> and tap <strong>Send</strong>. Email notification is processing separately.`;
+      }
+
+      const submissionController = new AbortController();
+      const submissionTimeout = window.setTimeout(
+        () => submissionController.abort(),
+        QUICK_FORM_SUBMISSION_TIMEOUT_MS
+      );
+      const emailDelivery = fetch(QUICK_FORM_VALIDATE_ENDPOINT, {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(emailPayload), signal: submissionController.signal
+      }).then(async response => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success !== true || !result.payload || typeof result.payload !== "object") {
+          throw new Error(result.message || "Inquiry could not be verified. Please try again.");
+        }
+        return fetch(FORM_SUBMIT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(result.payload), signal: submissionController.signal
+        });
+      }).then(async response => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || (result.success !== true && result.success !== "true")) {
+          throw new Error(result.message || "Email could not be submitted.");
+        }
+        return result;
+      });
 
       emailDelivery.then(() => {
         if (quickEmailStatus) quickEmailStatus.textContent = "Email notification accepted by the email service.";
-        openPrefilledWhatsAppChat(validatedPayload || emailPayload);
-        if (quickStatus) quickStatus.textContent = "Your inquiry was submitted by email. WhatsApp chat is opening with your inquiry details prefilled. Please tap Send in WhatsApp to share the message.";
         showSubmissionSuccess(quickForm, applicationId);
       }).catch(error => {
-        if (whatsappChatWindow && !whatsappChatWindow.closed) whatsappChatWindow.close();
-        const errorMessage = String(error?.message || "");
+        const errorMessage = String(error?.message || "Email delivery could not be confirmed.");
         const safeError = submissionController.signal.aborted
-          ? "Submission timed out. Please try again."
-          : errorMessage.slice(0, 240);
-        if (quickEmailStatus) quickEmailStatus.textContent = `Email could not be confirmed: ${safeError}`;
-        if (quickStatus) quickStatus.textContent = "Your inquiry email could not be confirmed. Please retry or contact our team.";
+          ? "Email service timed out. WhatsApp is available; please tap Send there."
+          : errorMessage.slice(0, 180);
+        // Keep the email error in its own status line. Do not repeat it in the main
+        // inquiry status or overwrite the separate payment-verification message.
+        if (quickEmailStatus) quickEmailStatus.textContent = `Email status: ${safeError}`;
         console.error("Quick inquiry email submission failed:", error);
       }).finally(() => {
         window.clearTimeout(submissionTimeout);
