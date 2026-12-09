@@ -13,7 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const FORM_SUBMIT_ENDPOINT = "https://formsubmit.co/ajax/official.infinityloanservices@gmail.com";
   const QUICK_FORM_VALIDATE_ENDPOINT = "/api/formsubmit";
   const PROMO_VALIDATE_ENDPOINT = "/api/validate-promo";
-  const QUICK_FORM_SUBMISSION_TIMEOUT_MS = 20000;
   const sendWhatsAppNotification = async payload => {
     const response = await fetch("/api/whatsapp", {
       method: "POST",
@@ -1056,14 +1055,13 @@ document.addEventListener("DOMContentLoaded", () => {
           : `WhatsApp is ready. <a href="${chatUrl}" target="_blank" rel="noopener noreferrer">Open prefilled WhatsApp chat</a> and tap <strong>Send</strong>. Email notification is processing separately.`;
       }
 
-      const submissionController = new AbortController();
-      const submissionTimeout = window.setTimeout(
-        () => submissionController.abort(),
-        QUICK_FORM_SUBMISSION_TIMEOUT_MS
-      );
+      // One click starts both actions: WhatsApp was opened synchronously above,
+      // while email validation and FormSubmit delivery continue asynchronously.
+      // Do not impose a client-side timeout or abort: FormSubmit may take longer
+      // to respond even when it ultimately accepts the email.
       const emailDelivery = fetch(QUICK_FORM_VALIDATE_ENDPOINT, {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(emailPayload), signal: submissionController.signal
+        body: JSON.stringify(emailPayload)
       }).then(async response => {
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.success !== true || !result.payload || typeof result.payload !== "object") {
@@ -1072,7 +1070,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return fetch(FORM_SUBMIT_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(result.payload), signal: submissionController.signal
+          body: JSON.stringify(result.payload)
         });
       }).then(async response => {
         const result = await response.json().catch(() => ({}));
@@ -1087,15 +1085,12 @@ document.addEventListener("DOMContentLoaded", () => {
         showSubmissionSuccess(quickForm, applicationId);
       }).catch(error => {
         const errorMessage = String(error?.message || "Email delivery could not be confirmed.");
-        const safeError = submissionController.signal.aborted
-          ? "Email service timed out. WhatsApp is available; please tap Send there."
-          : errorMessage.slice(0, 180);
+        const safeError = errorMessage.slice(0, 180);
         // Keep the email error in its own status line. Do not repeat it in the main
         // inquiry status or overwrite the separate payment-verification message.
         if (quickEmailStatus) quickEmailStatus.textContent = `Email status: ${safeError}`;
         console.error("Quick inquiry email submission failed:", error);
       }).finally(() => {
-        window.clearTimeout(submissionTimeout);
         quickSubmitting = false;
         if (activeSubmission?.form === quickForm) activeSubmission = null;
         if (window.__ilsActiveSubmissionId === applicationId) window.__ilsActiveSubmissionId = null;
