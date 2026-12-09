@@ -150,20 +150,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const mobileLastFour = mobileDigits.slice(-4).padStart(4, "0");
     return `ILS-${code}-${date}-${mobileLastFour}`;
   };
-  const showSubmissionSuccess = (form, id) => {
+  const showSubmissionSuccess = (form, id, paymentNote = "") => {
     let modal = document.getElementById("ilsSubmissionSuccess");
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "ilsSubmissionSuccess";
       modal.hidden = true;
       const successDetails = {
-        quickInquiryForm: { subtitle: "Quick Loan Inquiry submitted successfully.", action: '<a class="ils-success-ok" href="/documents-upload">DOCUMENTS UPLOAD</a>' },
+        quickInquiryForm: { subtitle: "Your inquiry has been received. Next step: upload your documents.", action: '<a class="ils-success-ok" href="/documents-upload" target="_blank" rel="noopener noreferrer">UPLOAD DOCUMENTS NOW ↗</a>' },
         inquiryForm: { subtitle: "Your loan application has been submitted successfully.", action: '<a class="ils-success-ok" href="/documents-upload">DOCUMENTS UPLOAD</a>' },
         partnerForm: { subtitle: "Your partner registration has been submitted successfully.", action: '<a class="ils-success-ok" href="/">BACK TO HOME</a>' },
         referForm: { subtitle: "Your referral has been submitted successfully.", action: '<a class="ils-success-ok" href="/">BACK TO HOME</a>' }
       };
       const details = successDetails[form?.id] || successDetails.quickInquiryForm;
-      modal.innerHTML = `<div class="ils-success-backdrop"></div><section class="ils-success-card" role="dialog" aria-modal="true" aria-labelledby="ilsSuccessTitle"><div class="ils-success-check" aria-hidden="true">✓</div><h2 id="ilsSuccessTitle">Submission Successful!</h2><p class="ils-success-subtitle">${details.subtitle}</p><strong class="ils-success-id"></strong><p class="ils-success-note">Thank you for submitting your details. Our team will review your submission and contact you soon.</p>${details.action}</section>`;
+      const quickPaymentNote = form?.id === "quickInquiryForm"
+        ? "Payment is marked as Paid and will be manually verified by our team. You do not need to wait for verification to continue. Please proceed to upload your documents."
+        : "Thank you for submitting your details. Our team will review your submission and contact you soon.";
+      modal.innerHTML = `<div class="ils-success-backdrop"></div><section class="ils-success-card" role="dialog" aria-modal="true" aria-labelledby="ilsSuccessTitle"><div class="ils-success-check" aria-hidden="true">✓</div><h2 id="ilsSuccessTitle">Submission Successful!</h2><p class="ils-success-subtitle">${details.subtitle}</p><strong class="ils-success-id"></strong><p class="ils-success-note">${form?.id === "quickInquiryForm" ? quickPaymentNote : "Thank you for submitting your details. Our team will review your submission and contact you soon."}</p>${details.action}</section>`;
       const style = document.createElement("style");
       style.textContent = `#ilsSubmissionSuccess{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px}#ilsSubmissionSuccess[hidden]{display:none}#ilsSubmissionSuccess .ils-success-backdrop{position:absolute;inset:0;background:rgba(20,32,49,.58);backdrop-filter:blur(8px)}#ilsSubmissionSuccess .ils-success-card{position:relative;width:min(100%,500px);box-sizing:border-box;background:#fff;border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 24px 80px #0004;color:#132b50}#ilsSubmissionSuccess .ils-success-check{margin:0 auto 20px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#e8f7ee;color:#16834a;font-size:48px;font-weight:500}#ilsSubmissionSuccess h2{margin:0 0 12px;font-size:30px;line-height:1.18;font-weight:800;color:#132b50}#ilsSubmissionSuccess p{line-height:1.5;color:#637087;font-size:16px;margin:0}#ilsSubmissionSuccess .ils-success-subtitle{margin:0 0 22px}#ilsSubmissionSuccess .ils-success-id{display:block;background:#fffaf1;border:1px dashed #e5a83e;border-radius:13px;padding:15px 10px;margin:0 0 20px;overflow-wrap:anywhere;font-size:18px;color:#12345c}#ilsSubmissionSuccess .ils-success-note{margin:0 auto 28px;max-width:510px;font-size:21px;line-height:1.5}#ilsSubmissionSuccess .ils-success-ok{display:inline-block;min-width:282px;box-sizing:border-box;margin:0 auto;border:0;border-radius:13px;padding:13px 24px;background:#0b2f5b;color:#fff;font-weight:800;font-size:17px;text-decoration:none;text-align:center;cursor:pointer}#ilsSubmissionSuccess .ils-success-ok:hover{background:#09264a}@media(max-width:560px){#ilsSubmissionSuccess .ils-success-card{padding:30px 20px;border-radius:22px}#ilsSubmissionSuccess h2{font-size:29px}#ilsSubmissionSuccess p,#ilsSubmissionSuccess .ils-success-note{font-size:17px}#ilsSubmissionSuccess .ils-success-id{font-size:18px}#ilsSubmissionSuccess .ils-success-ok{min-width:0;width:100%;font-size:17px;padding:15px 18px}}`;
       document.head.appendChild(style);
@@ -1067,11 +1070,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!response.ok || result.success !== true || !result.payload || typeof result.payload !== "object") {
           throw new Error(result.message || "Inquiry could not be verified. Please try again.");
         }
-        return fetch(FORM_SUBMIT_ENDPOINT, {
+        const formSubmitRequest = fetch(FORM_SUBMIT_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(result.payload)
+          body: JSON.stringify(result.payload),
+          keepalive: true
         });
+        // Server validation accepted the inquiry and confirmed the payment is
+        // marked Paid (manual verification remains a back-office task). Let the
+        // customer continue to document upload without waiting for email delivery.
+        showSubmissionSuccess(quickForm, applicationId, paymentVerificationStatus);
+        return formSubmitRequest;
       }).then(async response => {
         const result = await response.json().catch(() => ({}));
         if (!response.ok || (result.success !== true && result.success !== "true")) {
@@ -1082,7 +1091,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       emailDelivery.then(() => {
         if (quickEmailStatus) quickEmailStatus.textContent = "Email notification accepted by the email service.";
-        showSubmissionSuccess(quickForm, applicationId);
       }).catch(error => {
         const errorMessage = String(error?.message || "Email delivery could not be confirmed.");
         const safeError = errorMessage.slice(0, 180);
