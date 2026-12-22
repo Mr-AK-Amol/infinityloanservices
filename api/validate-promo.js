@@ -6,8 +6,10 @@ module.exports = function handler(req, res) {
   if(typeof payload==="string"){try{payload=JSON.parse(payload)}catch{return res.status(400).json({success:false,valid:false,message:"Invalid request."})}}
   if(!payload||typeof payload!=="object"||Array.isArray(payload)) return res.status(400).json({success:false,valid:false,message:"Invalid request."});
   const mode=String(payload.promoChoice||"Yes").trim().toLowerCase();
-  if(!["yes","aamin khan"].includes(mode)) return res.status(400).json({success:false,valid:false,message:"Choose YES or AAMIN KHAN for promo verification."});
-  const baseFee=getConsultancyFee(mode);
+  if(!["yes","aamin khan"].includes(mode)) return res.status(400).json({success:false,valid:false,message:"Select YES to verify a promo code."});
+  const applicationPlan=String(payload.applicationPlan||"professional").trim().toLowerCase();
+  if(applicationPlan==="free") return res.status(400).json({success:false,valid:false,message:"Promo codes are not required for the Free Application plan."});
+  const baseFee=getConsultancyFee(mode, applicationPlan);
   const promo=validatePromoCode(payload.promoCode,new Date(),baseFee,mode);
   if(!promo.valid) return res.status(400).json({success:false,...promo,message:"This promo code is invalid or expired."});
   // Return the verified employee label so the customer-facing confirmation is meaningful.

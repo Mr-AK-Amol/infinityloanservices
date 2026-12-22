@@ -172,6 +172,20 @@ document.addEventListener("DOMContentLoaded", () => {
       document.head.appendChild(style);
       document.body.appendChild(modal);
     }
+    const showAppointmentButton = form?.id === "quickInquiryForm"
+      && ["professional", "premium"].includes(form.dataset.applicationPlan);
+    let appointmentButton = modal.querySelector(".ils-success-appointment");
+    if (showAppointmentButton && !appointmentButton) {
+      appointmentButton = document.createElement("a");
+      appointmentButton.className = "ils-success-appointment";
+      appointmentButton.href = "/book-appointment";
+      appointmentButton.target = "_blank";
+      appointmentButton.rel = "noopener noreferrer";
+      appointmentButton.textContent = "BOOK APPOINTMENT ↗";
+      modal.querySelector(".ils-success-ok")?.insertAdjacentElement("afterend", appointmentButton);
+    } else if (!showAppointmentButton) {
+      appointmentButton?.remove();
+    }
     modal.querySelector(".ils-success-id").textContent = id;
     modal.hidden = false;
     modal.style.display = "flex";
@@ -668,6 +682,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const quickForm = document.getElementById("quickInquiryForm");
   if (quickModal && quickForm) {
+    const qiPlanSelector = document.getElementById("qiPlanSelector");
+    const qiSelectedPlanBar = document.getElementById("qiSelectedPlanBar");
+    const qiSelectedPlanLabel = document.getElementById("qiSelectedPlanLabel");
+    const qiPlanTitle = document.getElementById("quickInquiryTitle");
+    const qiPlanIntro = document.getElementById("qiFormIntro");
+    const qiApplicationPlan = document.getElementById("qiApplicationPlan");
+    const qiPlanDetails = {
+      free: { name: "Free Application", fee: 0, label: "FREE APPLICATION · ₹0" },
+      professional: { name: "Professional Application", fee: 2999, label: "PROFESSIONAL APPLICATION · ₹2,999" },
+      premium: { name: "Premium Application", fee: 5999, label: "PREMIUM APPLICATION · ₹5,999" }
+    };
+    const qiPlanFee = () => qiPlanDetails[qiApplicationPlan?.value]?.fee ?? 0;
+    const qiChoosePlan = plan => {
+      const selected = qiPlanDetails[plan];
+      if (!selected) return;
+      qiApplicationPlan.value = plan;
+      quickForm.dataset.applicationPlan = plan;
+      if (promoInterest) { promoInterest.required = plan !== "free"; if (plan === "free") promoInterest.value = "No"; }
+      if (qiPlanSelector) qiPlanSelector.hidden = true;
+      if (qiSelectedPlanBar) qiSelectedPlanBar.hidden = false;
+      if (qiSelectedPlanLabel) qiSelectedPlanLabel.textContent = `Selected: ${selected.label}`;
+      if (qiPlanTitle) qiPlanTitle.hidden = false;
+      if (qiPlanIntro) qiPlanIntro.hidden = false;
+      quickForm.hidden = false;
+      quickForm.querySelectorAll("[data-plan-terms]").forEach(node => { node.hidden = node.dataset.planTerms !== (plan === "free" ? "free" : "paid"); });
+      quickForm.querySelectorAll("[data-terms-plan-name]").forEach(node => { node.textContent = selected.name; });
+      quickForm.querySelectorAll("[data-terms-plan-fee]").forEach(node => { node.textContent = selected.fee.toLocaleString("en-IN"); });
+      quickForm.querySelectorAll("[data-terms-plan-timeline]").forEach(node => { node.textContent = plan === "premium" ? "25" : "45"; });
+      const feeNode = document.getElementById("qiTermsFinalAmount");
+      if (feeNode) feeNode.textContent = selected.fee.toLocaleString("en-IN");
+      promoInterest?.dispatchEvent(new Event("change", { bubbles: true }));
+      if (typeof window.flsSyncPlan === "function") window.flsSyncPlan();
+      quickForm.querySelector('input[name="fullName"]')?.focus();
+    };
+    quickModal.querySelectorAll("[data-select-plan]").forEach(button => button.addEventListener("click", () => qiChoosePlan(button.dataset.selectPlan)));
+    document.getElementById("qiChangePlan")?.addEventListener("click", () => {
+      quickForm.hidden = true;
+      if (qiSelectedPlanBar) qiSelectedPlanBar.hidden = true;
+      if (qiPlanTitle) qiPlanTitle.hidden = true;
+      if (qiPlanIntro) qiPlanIntro.hidden = true;
+      if (qiPlanSelector) qiPlanSelector.hidden = false;
+      qiPlanSelector?.querySelector("[data-select-plan]")?.focus();
+    });
+    document.getElementById("qiGoWebsite")?.addEventListener("click", () => {
+      quickModal.classList.remove("is-open");
+      quickModal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("quick-inquiry-open");
+    });
+
     const quickCard = quickModal.querySelector(".quick-inquiry-card");
     // Keep submission feedback elements present even if an older cached HTML page is served.
     const ensureQuickStatus = (id, className) => {
@@ -691,6 +754,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const employmentTypeSelect = quickForm.elements.namedItem("employmentType");
     const gstRegistrationField = quickForm.querySelector(".qi-gst-field");
     const gstRegistrationSelect = quickForm.elements.namedItem("gstRegistered");
+    const employerBusinessNameField = quickForm.querySelector(".qi-employer-business-field");
+    const employerBusinessNameLabel = document.getElementById("qiEmployerBusinessNameLabel");
+    const employerBusinessNameInput = quickForm.elements.namedItem("employerBusinessName");
     quickPanInput?.addEventListener("input", () => {
       const cursor = quickPanInput.selectionStart;
       quickPanInput.value = quickPanInput.value.toUpperCase();
@@ -704,7 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
       quickModal.classList.add("is-open");
       quickModal.setAttribute("aria-hidden", "false");
       document.body.classList.add("quick-inquiry-open");
-      quickModal.querySelector('input[name="fullName"]')?.focus();
+      quickModal.querySelector("#qiPlanSelector [data-select-plan]")?.focus();
     };
     const closeQuickInquiry = () => {
       quickModal.classList.remove("is-open");
@@ -747,6 +813,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const promoCodeInput = quickForm.elements.namedItem("promoCode");
     const promoCodeField = quickForm.querySelector(".qi-promo-code-field");
     const promoCodeStatus = document.getElementById("qiPromoStatus");
+    const promoHelpDialog = document.getElementById("qiPromoHelpDialog");
+    const promoHelpClose = document.getElementById("qiPromoHelpClose");
     const finalSubmitButton = document.getElementById("qiFinalSubmit");
     const paymentStatusMessage = document.getElementById("qiPaymentStatus");
     const paymentTitle = document.getElementById("qiPaymentInlineTitle");
@@ -760,6 +828,17 @@ document.addEventListener("DOMContentLoaded", () => {
     let promoValidationVersion = 0;
     let promoValidationTimer = null;
     let promoValidationController = null;
+    const showPromoHelp = () => {
+      if (!promoHelpDialog) return;
+      if (!promoHelpDialog.open) {
+        promoHelpDialog.showModal();
+        promoHelpClose?.focus();
+      }
+    };
+    promoHelpClose?.addEventListener("click", () => promoHelpDialog?.close());
+    promoHelpDialog?.addEventListener("click", event => {
+      if (event.target === promoHelpDialog) promoHelpDialog.close();
+    });
     const showPromoMessage = (message, kind = "") => {
       if (!promoCodeStatus) return;
       promoCodeStatus.textContent = message;
@@ -768,22 +847,27 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const updateQuickFeeDisplay = () => {
       const mode = String(promoInterest?.value || "").trim().toLowerCase();
-      const baseFee = mode === "yes" ? 650 : 1250;
+      const baseFee = qiPlanFee();
       const discountPercent = Number(appliedPromo?.discountPercent || 0);
       const discountAmount = Number(appliedPromo?.discountAmount || 0);
       const finalAmount = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : baseFee;
-      const waitingForPromo = (mode === "yes" || mode === "aamin khan") && !appliedPromo;
+      const isFreePlan = quickForm.dataset.applicationPlan === "free";
+      const waitingForPromo = !isFreePlan && (mode === "yes" || mode === "aamin khan") && !appliedPromo;
       const qrImage = document.getElementById("qiDynamicQr");
       const qrAmountText = document.getElementById("qiQrAmountText");
       if (paymentTitle) {
-        paymentTitle.innerHTML = waitingForPromo
+        paymentTitle.innerHTML = isFreePlan
+          ? "FREE APPLICATION – NO CONSULTANCY FEE"
+          : waitingForPromo
           ? "Verify promo code to reveal payment details"
           : appliedPromo
             ? `<span class="qi-payment-choice">${mode === "yes" ? "YES – SPECIAL OFFER" : "AAMIN KHAN – SPECIAL OFFER"}</span><br><s class="qi-original-fee">Base amount ₹${baseFee.toLocaleString("en-IN")}</s><br><span class="qi-discount-line">Discount: ${discountPercent}% (−₹${discountAmount.toLocaleString("en-IN")})</span><br><span class="qi-final-fee">Final payable amount: ₹${finalAmount.toLocaleString("en-IN")}</span>`
             : `<span class="qi-payment-choice">NO – STANDARD PAYMENT</span><br><span class="qi-final-fee">Final payable amount: ₹${finalAmount.toLocaleString("en-IN")}</span>`;
       }
-      if (paymentInstructions) paymentInstructions.textContent = waitingForPromo
-        ? (mode === "yes" ? "Enter a KM or MH promo code. YES uses ₹650 as its calculation base." : "Enter an AM promo code. AAMIN KHAN uses ₹1,250 as its calculation base.")
+      if (paymentInstructions) paymentInstructions.textContent = isFreePlan
+        ? "Your Free Application has no consultancy fee. No payment is required."
+        : waitingForPromo
+        ? "Enter the promo code provided by Infinity Loan Services to verify the discount against your selected application plan."
         : finalAmount === 0
           ? "100% discount applied. No consultancy fee payment is required."
           : `Scan the QR code below; it encodes exactly ₹${finalAmount.toLocaleString("en-IN")}.`;
@@ -810,19 +894,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const modal = document.createElement("div");
       modal.className = "qi-promo-success-modal";
       const percent = Number(appliedPromo?.discountPercent || 0);
-      modal.innerHTML = `<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true" aria-labelledby="qiPromoSuccessTitle" tabindex="-1"><div class="qi-promo-confetti" aria-hidden="true"></div><div class="qi-promo-success-icon" aria-hidden="true">✓</div><div class="qi-promo-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div><h2 id="qiPromoSuccessTitle">🎉 CONGRATULATIONS!</h2><p class="qi-promo-success-offer">YOU HAVE UNLOCKED<br><strong>${percent}% OFF</strong><br>ON CONSULTANCY FEE!</p><p class="qi-promo-success-copy">Your promo code has been successfully applied.</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;
+      const selectedPlan = quickForm.dataset.applicationPlan === "premium" ? "Premium" : "Professional";
+      modal.innerHTML = `<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true" aria-labelledby="qiPromoSuccessTitle" tabindex="-1"><div class="qi-promo-success-sparkles" aria-hidden="true"><span></span><span></span><span></span></div><header class="qi-promo-success-header"><span class="qi-promo-success-icon" aria-hidden="true">✓</span><div class="qi-promo-success-meta"><span class="qi-promo-success-brand">INFINITY LOAN SERVICES</span><span class="qi-promo-success-status"><span class="qi-promo-success-status-dot" aria-hidden="true"></span>Promo code verified</span></div></header><h2 id="qiPromoSuccessTitle">Congratulations</h2><div class="qi-promo-success-offer" role="group" aria-label="${percent}% off consultancy fee"><span class="qi-promo-success-offer-label">YOUR PROMOTIONAL SAVING</span><strong><span>${percent}%</span><small>OFF</small></strong><span class="qi-promo-success-offer-detail">on your consultancy fee</span></div><p class="qi-promo-success-copy">Your ${selectedPlan} Application discount has been applied to the consultancy fee.</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;
       document.body.appendChild(modal);
       document.body.classList.add("qi-promo-open");
-      const confetti = modal.querySelector(".qi-promo-confetti");
-      const colors = ["#d9b45b", "#f7e8b2", "#10284c", "#e7b54a", "#fffaf0"];
-      for (let index = 0; index < 36; index += 1) {
-        const piece = document.createElement("span");
-        piece.style.setProperty("--confetti-x", `${Math.random() * 100}%`);
-        piece.style.setProperty("--confetti-delay", `${Math.random() * 1.2}s`);
-        piece.style.setProperty("--confetti-color", colors[index % colors.length]);
-        piece.style.setProperty("--confetti-rotate", `${Math.random() * 360}deg`);
-        confetti.appendChild(piece);
-      }
       const continueButton = modal.querySelector(".qi-promo-continue");
       continueButton.addEventListener("click", () => {
         modal.remove();
@@ -835,12 +910,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const agreed = !!paymentConsent?.checked;
       const paymentStatus = paymentStatusSelect?.value;
       const selectedMode = String(promoInterest?.value || "").trim().toLowerCase();
-      const baseFee = selectedMode === "yes" ? 650 : 1250;
+      const baseFee = qiPlanFee();
       const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : baseFee;
       const paymentAccepted = finalPayable === 0
-        ? paymentStatus === promoWaivedPaymentStatus
+        ? (paymentStatus === promoWaivedPaymentStatus || quickForm.dataset.applicationPlan === "free")
         : paymentStatus === "Paid";
-      const promoReady = String(promoInterest.value || "").trim().toLowerCase() === "no" || appliedPromo !== null;
+      const promoReady = quickForm.dataset.applicationPlan === "free" || String(promoInterest.value || "").trim().toLowerCase() === "no" || appliedPromo !== null;
       const valid = quickForm.checkValidity();
       if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !paymentAccepted || !promoReady || !valid || quickSubmitting;
       if (paymentStatusMessage) {
@@ -852,8 +927,28 @@ document.addEventListener("DOMContentLoaded", () => {
         else paymentStatusMessage.textContent = "Payment marked as Paid; it is still subject to manual verification.";
       }
     };
+    let previousEmploymentCategory = "";
     const refreshQuickGstFields = () => {
-      const showGstRegistration = !!employmentTypeSelect?.value && employmentTypeSelect.value !== "Salaried";
+      const employmentType = String(employmentTypeSelect?.value || "");
+      const employmentCategory = employmentType === "Salaried" ? "salaried" : employmentType ? "business" : "";
+      if (previousEmploymentCategory && employmentCategory !== previousEmploymentCategory && employerBusinessNameInput) {
+        employerBusinessNameInput.value = "";
+      }
+      const showEmployerBusinessName = !!employmentType;
+      if (employerBusinessNameField) employerBusinessNameField.hidden = !showEmployerBusinessName;
+      if (employerBusinessNameInput) {
+        employerBusinessNameInput.required = showEmployerBusinessName;
+        employerBusinessNameInput.placeholder = employmentType === "Salaried"
+          ? "Enter company name"
+          : "Enter business or firm name";
+      }
+      if (employerBusinessNameLabel) {
+        employerBusinessNameLabel.textContent = employmentType === "Salaried"
+          ? "Company Name *"
+          : "Business / Firm Name *";
+      }
+      previousEmploymentCategory = employmentCategory;
+      const showGstRegistration = !!employmentType && employmentType !== "Salaried";
       if (gstRegistrationField) gstRegistrationField.hidden = !showGstRegistration;
       if (gstRegistrationSelect) gstRegistrationSelect.required = showGstRegistration;
       if (!showGstRegistration && gstRegistrationSelect) gstRegistrationSelect.value = "";
@@ -864,7 +959,7 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshQuickGstFields();
     const refreshPromoCode = () => {
       const promoMode = String(promoInterest.value || "").trim().toLowerCase();
-      const wantsPromo = promoMode === "yes" || promoMode === "aamin khan";
+      const wantsPromo = quickForm.dataset.applicationPlan !== "free" && (promoMode === "yes" || promoMode === "aamin khan");
       promoCodeField.hidden = !wantsPromo;
       promoCodeInput.required = wantsPromo;
       if (!wantsPromo) {
@@ -911,7 +1006,7 @@ document.addEventListener("DOMContentLoaded", () => {
         syncQuickInquiryForm();
         return;
       }
-      if (!/^(AM|KM|MH)(100|70|50|30|0)\d{7,8}$/.test(code)) {
+      if (!/^(?:(AM|KM|MH)(100|70|50|30|0)\d{7,8}|ILS\d{8}30)$/.test(code)) {
         const message = "Please enter correct promo code.";
         promoCodeInput.setCustomValidity(message);
         showPromoMessage(message, "error");
@@ -928,7 +1023,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const response = await fetch(PROMO_VALIDATE_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ promoCode: code, promoChoice: promoInterest.value }),
+            body: JSON.stringify({ promoCode: code, promoChoice: promoInterest.value, applicationPlan: quickForm.dataset.applicationPlan || "professional" }),
             signal: controller.signal
           });
           const result = await response.json().catch(() => ({}));
@@ -958,7 +1053,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 250);
       syncQuickInquiryForm();
     };
-    promoInterest.addEventListener("change", refreshPromoCode);
+    promoInterest.addEventListener("change", () => {
+      refreshPromoCode();
+      const wantsPromo = quickForm.dataset.applicationPlan !== "free"
+        && String(promoInterest.value || "").trim().toLowerCase() === "yes";
+      if (wantsPromo) showPromoHelp();
+      else if (promoHelpDialog?.open) promoHelpDialog.close();
+    });
     promoCodeInput.addEventListener("input", refreshPromoCode);
     quickForm.addEventListener("input", syncQuickInquiryForm);
     quickForm.addEventListener("change", syncQuickInquiryForm);
@@ -981,7 +1082,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (quickSubmitting || !quickForm.reportValidity()) return;
       const selectedMode = String(promoInterest?.value || "").trim().toLowerCase();
-      const baseFee = selectedMode === "yes" ? 650 : 1250;
+      const baseFee = qiPlanFee();
       const finalPayable = appliedPromo ? Number(appliedPromo.finalConsultancyFee) : baseFee;
       const validPaymentStatus = finalPayable === 0
         ? paymentStatusSelect?.value === promoWaivedPaymentStatus
@@ -1001,12 +1102,15 @@ document.addEventListener("DOMContentLoaded", () => {
         : "Pending manual verification";
       const orderedFields = [
         ["Inquiry Type", "Quick Inquiry"],
+        ["Application Plan", quickForm.dataset.applicationPlan === "premium" ? "Premium Application" : quickForm.dataset.applicationPlan === "professional" ? "Professional Application" : "Free Application"],
         ["Full Name", value("fullName")], ["Primary Mobile Number", value("mobile")],
         ["State", value("state")], ["City / District", value("city")],
         ["Residential PIN Code", value("pincode")], ["Residential Address", value("residentialAddress")],
         ["Loan Type", value("loanType")], ["Required Loan Amount (₹)", formatQuickLoanAmount(value("loanAmount"))],
         ["Email ID", value("email")], ["PAN No.", value("panNo").toUpperCase()],
-        ["Employment Type", value("employmentType")], ["CIBIL Issue?", value("cibilIssue")],
+        ["Employment Type", value("employmentType")],
+        [value("employmentType") === "Salaried" ? "Company Name" : "Business / Firm Name", value("employerBusinessName")],
+        ["CIBIL Issue?", value("cibilIssue")],
         ...(value("employmentType") !== "Salaried" ? [
           ["GST Registered?", value("gstRegistered")]
         ] : []),

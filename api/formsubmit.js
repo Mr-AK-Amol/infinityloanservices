@@ -26,10 +26,12 @@ module.exports = async function handler(req, res) {
     if (isQuickInquiry) {
       const promoChoice = String(safePayload["Do You Have a Promo Code"] || "").trim().toLowerCase();
       if (!["yes", "no", "aamin khan"].includes(promoChoice)) {
-        return res.status(400).json({ success: false, message: "Select YES, NO, or AAMIN KHAN for promo verification." });
+        return res.status(400).json({ success: false, message: "Select YES or NO for promo verification." });
       }
 
-      const baseFee = getConsultancyFee(promoChoice);
+      const applicationPlan = String(safePayload["Application Plan"] || "professional")
+        .trim().toLowerCase().split(/\s+/)[0];
+      const baseFee = getConsultancyFee(promoChoice, applicationPlan);
       let promo = null;
       if (promoChoice !== "no") {
         promo = validatePromoCode(safePayload["Promo Code"], new Date(), baseFee, promoChoice);
@@ -64,9 +66,15 @@ module.exports = async function handler(req, res) {
       if (!safePayload["Application ID"]) {
         return res.status(400).json({ success: false, message: "Application ID is missing. Please refresh the page and submit again." });
       }
+      const employmentType = String(safePayload["Employment Type"] || "").trim();
+      if (!["Salaried", "Self-Employed", "Business Owner", "Other"].includes(employmentType)) {
+        return res.status(400).json({ success: false, message: "Please select a valid employment type." });
+      }
+      const employmentNameField = employmentType === "Salaried" ? "Company Name" : "Business / Firm Name";
       const requiredFields = [
         "Full Name", "City / District", "Residential PIN Code",
-        "Residential Address", "Loan Type", "Required Loan Amount (₹)"
+        "Residential Address", "Loan Type", "Required Loan Amount (₹)",
+        "Employment Type", employmentNameField
       ];
       const missingField = requiredFields.find(field => !String(safePayload[field] || "").trim());
       if (missingField) {

@@ -33,12 +33,105 @@
 <div aria-hidden="true" class="quick-inquiry-modal" id="quickInquiryModal">
   <div class="quick-inquiry-overlay" data-close-quick></div>
   <section class="quick-inquiry-card" role="dialog" aria-modal="true" aria-labelledby="quickInquiryTitle" tabindex="-1">
-    <button class="quick-inquiry-close" type="button" aria-label="Visit our site and close the inquiry form">VISIT OUR SITE</button>
+    <button class="quick-inquiry-close" type="button" aria-label="Close inquiry form">×</button>
     <img src="assets/infinity-logo.png" alt="Infinity Loan Services" class="quick-inquiry-logo">
     <p class="section-kicker">QUICK LOAN INQUIRY</p>
-    <h2 id="quickInquiryTitle">Tell us what you need.</h2>
-    <p class="quick-inquiry-intro">Share a few details and our team will contact you about suitable loan options.</p>
-    <form id="quickInquiryForm">
+    <h2 id="quickInquiryTitle" hidden>Tell us what you need.</h2>
+    <p class="quick-inquiry-intro" id="qiFormIntro" hidden>Share a few details and our team will contact you about suitable loan options.</p>
+      <section class="qi-plan-selector" id="qiPlanSelector" aria-labelledby="qiPlanHeading">
+        <div class="qi-plan-intro"><span class="section-kicker">CHOOSE YOUR APPLICATION JOURNEY</span><h2 id="qiPlanHeading">Choose Your Loan Application Plan</h2><p class="qi-plan-highlight">Compare the support included in each plan and choose the option that suits your needs.</p></div>
+        <div class="qi-plan-grid">
+          <article class="qi-plan-card qi-plan-free">
+            <div class="qi-plan-top"><span class="qi-plan-tag">BASIC SUPPORT</span></div>
+            <h3>Free Application</h3>
+            <p>Complete your basic loan application and submit it directly to our team.</p>
+            <ul>
+              <li>Free online loan application submission</li>
+              <li>Basic loan eligibility information</li>
+              <li>Direct document upload facility</li>
+              <li>Basic document checklist</li>
+              <li>Loan category selection assistance</li>
+              <li>WhatsApp application confirmation</li>
+              <li>Application reference ID</li>
+              <li>Standard processing queue</li>
+              <li>Self-service application tracking</li>
+              <li>Email communication support</li>
+              <li>Standard application status updates</li>
+              <li>No consultancy fee</li>
+              <li>Indicative processing period: up to 90 days</li>
+            </ul>
+            <footer class="qi-plan-card-footer">
+              <div class="qi-plan-card-price"><small>APPLICATION FEE</small><strong>₹0</strong></div>
+              <button type="button" class="qi-plan-button qi-plan-button-free" data-select-plan="free">Free Application <span>↗</span></button>
+            </footer>
+          </article>
+          <article class="qi-plan-card qi-plan-professional">
+            <div class="qi-plan-top"><span class="qi-plan-popular">MOST POPULAR</span><span class="qi-plan-tag">PERSONALISED ASSISTANCE</span></div>
+            <h3>Professional Application</h3>
+            <p>Get professional consultation and personalised assistance throughout your application process.</p>
+            <ul>
+              <li>Everything included in Free Application</li>
+              <li>Professional loan Consultation</li>
+              <li>Detailed preliminary loan eligibility assessment</li>
+              <li>Personalised loan guidance</li>
+              <li>Financial profile analysis</li>
+              <li>Complete document verification and review</li>
+              <li>Loan documentation assistance</li>
+              <li>Suitable lender identification assistance</li>
+              <li>Appointment booking facility</li>
+              <li>Application preparation assistance</li>
+              <li>Follow-up coordination with Banks / NBFCs</li>
+              <li>Priority application handling</li>
+              <li>Regular application progress updates</li>
+              <li>Guidance on improving loan eligibility</li>
+              <li>Post-submission assistance</li>
+              <li>Dedicated application support</li>
+              <li>Indicative processing period: up to 45 days</li>
+            </ul>
+            <footer class="qi-plan-card-footer">
+              <div class="qi-plan-card-price"><small>APPLICATION FEE</small><strong>₹2,999</strong></div>
+              <button type="button" class="qi-plan-button qi-plan-button-professional" data-select-plan="professional">Professional Application <span>↗</span></button>
+            </footer>
+          </article>
+          <article class="qi-plan-card qi-plan-premium">
+            <div class="qi-plan-top"><span class="qi-plan-popular">PREMIUM EXPERIENCE</span><span class="qi-plan-tag">COMPREHENSIVE ASSISTANCE</span></div>
+            <h3>Premium Application</h3>
+            <p>Experience comprehensive, one-to-one loan assistance with premium coordination.</p>
+            <ul>
+              <li>Everything included in Professional Application</li>
+              <li>Dedicated senior relationship manager</li>
+              <li>One-to-one loan expert consultation</li>
+              <li>Advanced financial profile assessment</li>
+              <li>Detailed loan eligibility and documentation review</li>
+              <li>Personalised loan strategy and planning</li>
+              <li>Multi-lender identification and comparison assistance</li>
+              <li>Rate and fee comparison across available lender options</li>
+              <li>Priority appointment scheduling</li>
+              <li>One-to-one application preparation support</li>
+              <li>Home / Office visit facility, subject to location and availability</li>
+              <li>Dedicated Bank / NBFC follow-up coordination</li>
+              <li>High-priority application handling</li>
+              <li>Frequent personalised progress updates</li>
+              <li>Assistance with complex loan documentation</li>
+              <li>Dedicated post-submission assistance</li>
+              <li>Priority customer support</li>
+              <li>Dedicated priority support channel</li>
+              <li>Application coordination until lender decision</li>
+              <li>Post-approval and disbursement coordination</li>
+              <li>Indicative processing period: up to 25 days</li>
+            </ul>
+            <footer class="qi-plan-card-footer">
+              <div class="qi-plan-card-price"><small>APPLICATION FEE</small><strong>₹5,999</strong></div>
+              <button type="button" class="qi-plan-button qi-plan-button-premium" data-select-plan="premium">Premium Application <span>↗</span></button>
+            </footer>
+          </article>
+        </div>
+        <button type="button" class="qi-go-website" id="qiGoWebsite">Go to Website <span>↗</span></button>
+        <p class="qi-plan-disclaimer qi-plan-disclaimer-highlight">Timelines are indicative and depend on applicant eligibility, credit profile, complete documentation and lender assessment. Loan approval and disbursement are not guaranteed.</p>
+      </section>
+      <div class="qi-selected-plan-bar" id="qiSelectedPlanBar" hidden><span class="qi-selected-plan-icon" aria-hidden="true"></span><span id="qiSelectedPlanLabel">Selected plan</span><button type="button" id="qiChangePlan">Change Plan</button></div>
+      <input type="hidden" name="applicationPlan" id="qiApplicationPlan" value="">
+    <form id="quickInquiryForm" hidden>
         <div class="quick-inquiry-grid">
           <label>Full Name *<input name="fullName" autocomplete="name" required placeholder="Enter your full name"></label>
           <label>Primary Mobile Number *<input name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label>
@@ -51,27 +144,59 @@
           <label>Email ID *<input name="email" type="email" required autocomplete="email" placeholder="Enter your email address"></label>
           <label>PAN No. *<input name="panNo" type="text" required minlength="10" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" title="Enter a valid 10-character PAN number (e.g. ABCDE1234F)" autocomplete="off" placeholder="ABCDE1234F" style="text-transform:uppercase"></label>
           <label>Employment Type *<select name="employmentType" required><option value="">Select employment type</option><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Other</option></select></label>
+          <label class="qi-employer-business-field" hidden><span id="qiEmployerBusinessNameLabel">Company Name *</span><input name="employerBusinessName" autocomplete="organization" placeholder="Enter company name"></label>
           <label>CIBIL Issue? *<select name="cibilIssue" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
           <label class="qi-gst-field" hidden>GST Registered? *<select name="gstRegistered"><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
           <label class="qi-company-field">Company / Firm Type *<select name="companyFirmType"><option value="">Select company / firm type</option><option value="Partnership Firm">Partnership Firm</option><option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option><option value="Private Limited Company (Pvt. Ltd.)">Private Limited Company (Pvt. Ltd.)</option><option value="Public Limited Company">Public Limited Company</option><option value="One Person Company (OPC)">One Person Company (OPC)</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="Limited Company (Ltd.)">Limited Company (Ltd.)</option></select></label>
-          <label for="qiPromoInterest">Do You Have a Promo Code? *<select name="promoCodeInterest" id="qiPromoInterest" required><option value="" selected>Select an option</option><option value="Yes">YES</option><option value="No">NO</option><option value="Aamin Khan">AAMIN KHAN</option></select></label>
+          <label for="qiPromoInterest">Do You Have a Promo Code? *<select name="promoCodeInterest" id="qiPromoInterest" required><option value="" selected>Select an option</option><option value="Yes">YES</option><option value="No">NO</option></select></label>
           <label class="qi-promo-code-field" for="qiPromoCode" hidden><span id="qiPromoLabel">Enter YES Promo Code (Required)</span><input name="promoCode" id="qiPromoCode" type="text" maxlength="13" autocomplete="off" aria-describedby="qiPromoStatus" placeholder="Enter the correct promo code provided to you"><small id="qiPromoStatus" aria-live="polite" role="status"></small></label>
         </div>
-        <section class="qi-payment-terms" aria-labelledby="qiTermsTitle">
-          <h3 id="qiTermsTitle">INFINITY LOAN SERVICES</h3>
-          <p><strong>TERMS &amp; CONDITIONS</strong></p>
+        <section class="qi-plan-terms" data-plan-terms="free" hidden>
+          <h4>INFINITY LOAN SERVICES</h4>
+          <h5>FREE APPLICATION – TERMS &amp; CONDITIONS</h5>
           <ol>
-            <li><strong>Consultancy Fee:</strong> The applicable consultancy fee, inclusive of GST, shall be ₹<span id="qiTermsFinalAmount">[FINAL APPLICABLE AMOUNT]</span>. This amount is charged solely by Infinity Loan Services for loan consultancy, guidance and documentation assistance. The final payable amount will be displayed before payment.</li>
-            <li><strong>Bank / NBFC / Lender Charges:</strong> The consultancy fee paid to Infinity Loan Services does not include any additional charges that may be imposed by Banks, NBFCs or other financial institutions. Any subsequent charges, including login fees, processing fees, valuation fees, legal fees, or other lender-related charges, shall depend entirely on the respective Bank/NBFC/Lender and shall be payable separately as applicable.</li>
-            <li><strong>Professional Fees:</strong> Infinity Loan Services may charge up to 3% of the sanctioned loan amount, subject to prior customer consent and disclosure of applicable GST and payment terms.</li>
-            <li><strong>Loan Approval:</strong> Approval and disbursement are solely at the discretion of the concerned Bank/NBFC. No guarantee is provided.</li>
-            <li><strong>Payment Verification:</strong> Customers must share the payment screenshot showing the final applicable consultancy fee with Aamin Khan through the official WhatsApp contact. Payments are subject to verification. No payment is required if the final payable amount is ₹0.</li>
-            <li><strong>Refund Policy:</strong> Refunds shall be considered based on services provided. Duplicate or excess payments shall be refunded after verification.</li>
-            <li><strong>Privacy:</strong> Customer information and documents shall be handled confidentially and shared for legitimate loan-related purposes in accordance with applicable laws.</li>
-            <li><strong>Grievances:</strong> Genuine complaints and lawful reviews are respected. Knowingly false or defamatory statements are discouraged. Customers retain their legal rights.</li>
-            <li><strong>Acceptance:</strong> By availing of the services and making the applicable consultancy fee payment, the customer acknowledges and agrees to these Terms &amp; Conditions.</li>
+            <li><strong>Free Application Fee:</strong> The Free Application plan is available at ₹0 (Rupees Zero Only). Customers can submit their basic loan application without paying any consultancy or application submission fee to Infinity Loan Services. No payment is required to access the standard Free Application services.</li>
+            <li><strong>Services Included:</strong> The Free Application includes:
+              <ul><li>Basic loan application submission.</li><li>Online customer registration.</li><li>Basic customer information collection.</li><li>Standard loan document checklist.</li><li>Document upload facility.</li><li>Basic loan category identification.</li><li>Preliminary application review.</li><li>General loan-related information.</li><li>Standard application status updates.</li><li>Basic communication regarding application requirements.</li><li>Self-service application tracking facility.</li><li>General guidance regarding the application process.</li></ul>
+            </li>
+            <li><strong>Payment Obligations:</strong> Customers selecting the Free Application plan are not required to pay any consultancy or application submission fee for the services included in this plan. Any optional paid service or additional professional assistance will be communicated separately and will require the customer's prior acceptance before payment.</li>
+            <li><strong>Upgrade Options:</strong> Free customers may voluntarily upgrade to Professional or Premium Application to access personalised consultation, detailed eligibility assessment, documentation assistance and priority handling. Professional is ₹2,999 and Premium is ₹5,999, both inclusive of applicable GST and subject to valid promotional discounts. Upgrading is optional and requires separate consent.</li>
+            <li><strong>Third-Party Financial Institution Charges:</strong> The Free Application plan does not cover independent charges imposed by Banks, NBFCs or lenders, including login, processing, legal, valuation, technical and documentation charges. Such charges, wherever applicable, are determined by the respective financial institution and must be paid separately by the customer.</li>
+            <li><strong>Additional Professional &amp; Facilitation Fees:</strong> Specialised professional consultancy, customised loan facilitation, additional documentation services or other services outside the Free Application scope may attract separate professional fees ranging from 0.6% to 6% of the sanctioned loan amount, depending on the nature and complexity of the services. Such fees are not included in the Free Application plan and will not be automatically charged. The scope of work, applicable amount, GST and payment terms must be disclosed separately and accepted in writing by the customer before collection.</li>
+            <li><strong>Indicative Processing Timeline:</strong> Any displayed application processing timeline, including a period of up to 90 days, is indicative only and does not constitute a guaranteed loan approval or disbursement deadline. Actual processing depends on document completeness, customer eligibility, lender requirements and the assessment process of the concerned financial institution.</li>
+            <li><strong>Loan Eligibility &amp; Approval:</strong> Submission of a Free Application does not guarantee loan eligibility, approval, sanction or disbursement. Final loan eligibility, sanctioned amount, interest rate, tenure and repayment schedule are determined exclusively by the concerned Bank, NBFC, lender or financial institution.</li>
+            <li><strong>Payment Evidence &amp; Verification:</strong> No consultancy fee payment is required for the standard Free Application plan. However, if the customer voluntarily opts for any separately chargeable service, payment must be made through Infinity Loan Services' officially authorised payment channels. Customers must share valid payment evidence with Aamin Khan through the official Infinity Loan Services WhatsApp channel, wherever applicable. All such payments are subject to verification against official payment records.</li>
+            <li><strong>Fee Finality &amp; Refund Policy:</strong> Since the standard Free Application carries ₹0 consultancy fees, no refund is applicable for the Free Application submission itself. If a customer voluntarily purchases any separately chargeable service, its applicable refund conditions will be disclosed and agreed upon before payment. Duplicate, excess or incorrectly collected amounts will be addressed after verification, subject to applicable law.</li>
+            <li><strong>Confidentiality &amp; Document Authorization:</strong> Customer information and documents will be handled with reasonable safeguards. No documents or personal information will be submitted to a Bank, NBFC, lender or third party without prior explicit customer authorization, except where legally required or permitted.</li>
+            <li><strong>Customer Declaration:</strong> Customers must provide genuine, accurate, complete and legally obtained documents and information. Infinity Loan Services may discontinue assistance if material inaccuracies, suspected fraud or unlawful documents are identified.</li>
+            <li><strong>Complaints, Modifications &amp; Governing Law:</strong> Customers may raise complaints through official company contact channels. Infinity Loan Services may update these terms when required, with revised terms made available before acceptance of relevant services. These terms are governed by applicable Indian law, and disputes will be addressed before the competent legal forum having jurisdiction.</li>
+            <li><strong>Binding Acceptance:</strong> By selecting the Free Application plan and submitting the application, the customer confirms that these Terms &amp; Conditions have been read, understood and accepted, including the free service scope, third-party charge conditions, optional paid service conditions and applicable policies.</li>
           </ol>
-          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to these Terms &amp; Conditions. Any applicable promotional discount will be applied to the prevailing consultancy fee.</span></label>
+          <p class="application-terms-important"><strong>IMPORTANT:</strong> The Free Application allows customers to submit their loan application without paying any consultancy or application submission fee to Infinity Loan Services. It provides basic application support and standard services only. Detailed personalised consultation, specialised facilitation and priority assistance are not included. Free application submission does not guarantee loan approval, sanction or disbursement.</p>
+        </section>
+<section class="qi-plan-terms" data-plan-terms="paid" hidden>
+          <h4>INFINITY LOAN SERVICES</h4>
+          <h5><span data-terms-plan-name>PROFESSIONAL APPLICATION</span> – TERMS &amp; CONDITIONS</h5>
+          <ol>
+            <li><strong>Consultancy Fee:</strong> The <span data-terms-plan-name>Professional Application</span> consultancy fee is ₹<span data-terms-plan-fee>2,999</span>, inclusive of applicable GST. A valid promo code may provide a discount; the final payable amount will be displayed before payment.</li>
+            <li><strong>Services Included:</strong> Services and assistance included are those described for the selected plan in the application plan comparison. Any home or office visit is subject to location and availability.</li>
+            <li><strong>Payment Obligations:</strong> Customers selecting the <span data-terms-plan-name>Professional Application</span> must pay the applicable consultancy fee through Infinity Loan Services' officially authorised payment channels. Services commence after successful payment verification, subject to the selected plan's service scope.</li>
+            <li><strong>Promo Code Policy:</strong> Only valid and officially issued promo codes will be accepted. Any applicable discount will be calculated against the standard ₹<span data-terms-plan-fee>2,999</span> consultancy fee. The final payable amount will be displayed before payment.</li>
+            <li><strong>Third-Party Financial Institution Charges:</strong> The ₹<span data-terms-plan-fee>2,999</span> consultancy fee does not include independent charges imposed by Banks, NBFCs or lenders, including login, processing, legal, valuation, technical and documentation charges. Such charges must be paid separately wherever applicable.</li>
+            <li><strong>Additional Professional &amp; Facilitation Fees:</strong> Any professional consultancy, specialised loan facilitation or documentation service outside the selected plan's service scope may attract additional fees ranging from 0.6% to 6% of the sanctioned loan amount. Such fees are not included in the consultancy fee and will not be automatically charged. The scope, amount, applicable GST and payment terms must be disclosed separately and accepted in writing before collection.</li>
+            <li><strong>Indicative Processing Timeline:</strong> The displayed processing period of up to <span data-terms-plan-timeline>45</span> days is indicative only and is not a guaranteed loan approval or disbursement deadline. Actual processing depends on complete documents, customer eligibility and lender assessment.</li>
+            <li><strong>Loan Eligibility &amp; Approval:</strong> Eligibility assessment and professional guidance do not guarantee loan approval or disbursement. Final loan eligibility, amount, interest rate, tenure and repayment schedule are determined exclusively by the concerned Bank, NBFC, lender or financial institution.</li>
+            <li><strong>Payment Evidence &amp; Verification:</strong> Customers must share valid payment evidence through the official Infinity Loan Services channels. All payments are subject to verification against official payment records. An unverified screenshot or payment claim is not proof of successful payment.</li>
+            <li><strong>Fee Finality &amp; Refund Policy:</strong> The <span data-terms-plan-name>Professional Application</span> consultancy fee is non-refundable after commencement of services or for work and milestones already performed, subject to applicable law. Lender rejection or non-disbursement does not automatically entitle the customer to a refund for services properly rendered. Duplicate, excess or incorrectly collected amounts will be addressed after verification.</li>
+            <li><strong>Confidentiality &amp; Document Authorization:</strong> Customer information and documents will be handled with reasonable safeguards. No documents or personal information will be submitted to a Bank, NBFC, lender or third party without prior explicit customer authorization, except where legally required or permitted.</li>
+            <li><strong>Customer Declaration:</strong> Customers must provide genuine, accurate, complete and legally obtained documents and information. Infinity Loan Services may discontinue assistance if material inaccuracies, suspected fraud or unlawful documents are identified.</li>
+            <li><strong>Complaints, Modifications &amp; Governing Law:</strong> Customers may raise complaints through official company contact channels. Infinity Loan Services may update these terms when required, with revised terms made available before acceptance of relevant services. These terms are governed by applicable Indian law, and disputes will be addressed before the competent legal forum having jurisdiction.</li>
+            <li><strong>Binding Acceptance:</strong> By selecting the <span data-terms-plan-name>Professional Application</span> and proceeding with payment, the customer confirms that these Terms &amp; Conditions have been read, understood and accepted, including the consultancy fee, selected plan service scope, additional charge conditions and refund policy.</li>
+          </ol>
+          <p class="application-terms-important"><strong>IMPORTANT:</strong> The selected plan provides the services described in the plan comparison. Payment of the consultancy fee does not guarantee loan approval, sanction or disbursement.</p>
+        </section>
+<section class="qi-application-consent" aria-label="Application and privacy consent">
+          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read, understood and agree to the Terms &amp; Conditions for my selected plan and the Privacy Policy.</span></label>
         </section>
         <section class="qi-payment-inline" aria-labelledby="qiPaymentInlineTitle" hidden>
           <div class="qi-payment-inline-copy">
@@ -99,6 +224,20 @@
         <p class="quick-inquiry-email-status" id="quickInquiryEmailStatus" aria-live="polite" role="status"></p>
         <p class="quick-inquiry-status" id="qiPaymentStatus" aria-live="polite" role="status">Agree to the terms to enable submission.</p>
       </form>
+      <dialog class="qi-promo-help-dialog" id="qiPromoHelpDialog" aria-labelledby="qiPromoHelpTitle">
+        <section class="qi-promo-help-card">
+          <button class="qi-promo-help-close" id="qiPromoHelpClose" type="button" aria-label="Close promo code information">×</button>
+          <p class="section-kicker">Infinity Loan Services · Promo Support</p>
+          <h2 id="qiPromoHelpTitle">Get your promo code</h2>
+          <div class="qi-promo-help-profile">
+            <span class="qi-promo-help-avatar" aria-hidden="true">AK</span>
+            <span class="qi-promo-help-profile-copy"><strong>Aamin Khan</strong><small>Founder &amp; Director</small></span>
+          </div>
+          <p class="qi-promo-help-contact">Call directly to request a current promo code or confirm an offer.</p>
+          <a class="qi-promo-help-phone" href="tel:+919028346900"><span aria-hidden="true">☎</span>Call +91 9028346900</a>
+          <p class="qi-promo-help-note">Enter the code shared by our team to verify your offer. Any discount applies to the consultancy fee only.</p>
+        </section>
+      </dialog>
   </section>
 </div>
 <div class="preloader" id="preloader">
