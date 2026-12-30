@@ -179,8 +179,7 @@ window.initInfinityPage = () => {
       appointmentButton = document.createElement("a");
       appointmentButton.className = "ils-success-appointment";
       appointmentButton.href = "/book-appointment";
-      appointmentButton.target = "_blank";
-      appointmentButton.rel = "noopener noreferrer";
+      appointmentButton.target = "_self";
       appointmentButton.textContent = "BOOK APPOINTMENT ↗";
       modal.querySelector(".ils-success-ok")?.insertAdjacentElement("afterend", appointmentButton);
     } else if (!showAppointmentButton) {
