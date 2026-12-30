@@ -178,7 +178,7 @@ window.initInfinityPage = () => {
     if (showAppointmentButton && !appointmentButton) {
       appointmentButton = document.createElement("a");
       appointmentButton.className = "ils-success-appointment";
-      appointmentButton.href = "/book-appointment";
+      appointmentButton.href = "/?view=appointment";
       appointmentButton.target = "_self";
       appointmentButton.textContent = "BOOK APPOINTMENT ↗";
       modal.querySelector(".ils-success-ok")?.insertAdjacentElement("afterend", appointmentButton);

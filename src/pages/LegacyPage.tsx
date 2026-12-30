@@ -30,7 +30,10 @@ const pageTitles: Record<string, string> = {
 export default function LegacyPage() {
   const location = useLocation();
   const path = location.pathname.replace(/\/+$/, '') || '/';
-  const file = routeToFile[path] ?? 'index.html';
+  const view = new URLSearchParams(location.search).get('view');
+  const file = view === 'appointment'
+    ? 'book-appointment.html'
+    : (routeToFile[path] ?? 'index.html');
   const page = legacyPages[file];
   const rootRef = useRef<HTMLDivElement>(null);
 
