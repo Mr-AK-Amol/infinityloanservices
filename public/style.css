@@ -7162,7 +7162,26 @@ footer.professional-footer .footer-whatsapp-round:hover{background:#25d366;color
 .apt-panel-head{margin-bottom:24px}
 .apt-grid-2{row-gap:24px;column-gap:20px}
 .apt-field{gap:9px}
-.apt-client-location-wrap{margin:18px 0 0}
+.apt-client-location-wrap{
+  margin:18px 0 0;
+  padding:16px;
+  border:1px solid rgba(25,93,150,.16);
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(246,250,255,.96),rgba(255,255,255,.98));
+  box-shadow:0 10px 28px rgba(7,29,73,.06);
+  transform-origin:top center;
+}
+.apt-client-location-wrap.is-visible{
+  animation:aptAddressReveal .34s cubic-bezier(.2,.78,.25,1) both;
+}
+.apt-client-location-wrap textarea{
+  min-height:82px;
+  resize:vertical;
+}
+@keyframes aptAddressReveal{
+  from{opacity:0;transform:translateY(-10px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
 .apt-client-location-wrap + .apt-grid-2{margin-top:10px}
 .apt-slots-field{margin-top:22px}
 @media(max-width:760px){

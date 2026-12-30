@@ -302,7 +302,11 @@ window.initInfinityAppointment = () => {
   const updateModeUI = () => {
     const mode = getSelectedMode();
     const needsClientLocation = mode === "Client Location";
-    if (clientLocationWrap) clientLocationWrap.hidden = !needsClientLocation;
+    if (clientLocationWrap) {
+      clientLocationWrap.hidden = !needsClientLocation;
+      clientLocationWrap.classList.toggle("is-visible", needsClientLocation);
+      clientLocationWrap.setAttribute("aria-hidden", String(!needsClientLocation));
+    }
     if (clientLocationInput) {
       clientLocationInput.required = needsClientLocation;
       if (!needsClientLocation) {
