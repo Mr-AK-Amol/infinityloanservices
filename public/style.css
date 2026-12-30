@@ -4285,8 +4285,9 @@ footer.professional-footer .footer-whatsapp-round:hover{background:#25d366;color
 @media(prefers-reduced-motion:reduce){.qi-promo-success-backdrop,.qi-promo-success-card,.qi-promo-success-card::before,.qi-promo-success-sparkles span,.qi-promo-success-icon::after,.qi-promo-success-offer::after,.qi-promo-success-offer strong{animation:none!important}.qi-promo-continue{transition:none}.qi-promo-continue:hover{transform:none}}
 
 .qi-promo-help-dialog[open]{position:fixed;inset:0;display:grid;place-items:center;width:min(460px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);margin:auto;padding:0;overflow:visible;border:0;background:transparent;color:#10284c}
-.qi-promo-help-dialog::backdrop{background:rgba(5,17,36,.78);backdrop-filter:blur(5px)}
-.qi-promo-help-card{position:relative;max-height:calc(100dvh - 28px);overflow-y:auto;padding:clamp(25px,6vw,38px);border:1px solid #e4c979;border-radius:24px;background:linear-gradient(145deg,#fffdf7,#f7f0df);box-shadow:0 24px 80px rgba(0,0,0,.35);text-align:center}
+.qi-promo-help-dialog::backdrop{background:rgba(5,17,36,.78);backdrop-filter:blur(5px);animation:qiPromoDialogFade .22s ease-out both}
+.qi-promo-help-card{position:relative;max-height:calc(100dvh - 28px);overflow-y:auto;padding:clamp(25px,6vw,38px);border:1px solid #e4c979;border-radius:24px;background:linear-gradient(145deg,#fffdf7,#f7f0df);box-shadow:0 24px 80px rgba(0,0,0,.35);text-align:center;animation:qiPromoHelpCardIn .42s cubic-bezier(.2,.78,.25,1) both}
+.qi-promo-help-card::before{position:absolute;top:0;left:12%;right:12%;height:3px;border-radius:0 0 999px 999px;background:linear-gradient(90deg,transparent,#c7a14a,transparent);content:"";animation:qiPromoHelpGlow 2.8s ease-in-out infinite}
 .qi-promo-help-card .section-kicker{margin:0 0 8px;color:#9b7421;font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .qi-promo-help-card h2{margin:0 32px 14px 0;color:#10284c;font-size:clamp(23px,6vw,30px);line-height:1.2}
 .qi-promo-help-contact{margin:0 auto 9px;color:#34445a;line-height:1.55}
@@ -4300,7 +4301,10 @@ footer.professional-footer .footer-whatsapp-round:hover{background:#25d366;color
 .qi-promo-help-note{max-width:340px;margin:0 auto;color:#5b6678;font-size:.8rem;line-height:1.55}
 .qi-promo-help-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #d6c690;border-radius:50%;background:#fff;color:#10284c;font-size:27px;line-height:1;cursor:pointer}
 .qi-promo-help-close:focus-visible,.qi-promo-help-phone:focus-visible{outline:3px solid #315f9a;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.qi-promo-help-phone{transition:none}.qi-promo-help-phone:hover{transform:none}}
+@keyframes qiPromoDialogFade{from{opacity:0}to{opacity:1}}
+@keyframes qiPromoHelpCardIn{from{opacity:0;transform:translateY(22px) scale(.94)}60%{opacity:1}to{transform:translateY(0) scale(1)}}
+@keyframes qiPromoHelpGlow{0%,100%{opacity:.35;transform:scaleX(.75)}50%{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.qi-promo-help-dialog::backdrop,.qi-promo-help-card,.qi-promo-help-card::before{animation:none!important}.qi-promo-help-phone{transition:none}.qi-promo-help-phone:hover{transform:none}}
 
 /* Three application plan selector — Infinity navy and gold theme */
 .quick-inquiry-card .qi-plan-selector{display:block;width:100%;padding:clamp(8px,1.5vw,18px) 0 4px;color:#10284c}

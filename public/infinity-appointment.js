@@ -2,7 +2,7 @@ window.initInfinityAppointment = () => {
   const form = document.getElementById("appointmentForm");
   if (!form) return;
 
-  const whatsappNumber = "919028346900";
+  const whatsappNumber = "917045408368";
 
   const dateInput = document.getElementById("aptDate");
   const slotContainer = document.getElementById("aptTimeSlots");
@@ -364,7 +364,7 @@ window.initInfinityAppointment = () => {
       data.mode === "Office Visit" && data.office ? `Office: ${data.office}` : "",
       `Loan Type: ${data.loanType}`,
       `Required Amount: ${data.loanAmount}`,
-      `Advisor Contact: +91 90283 46900 | business@fortuneloan.services`
+      `Advisor Contact: +91 70454 08368 | business@fortuneloan.services`
     ].filter(Boolean).join("\n");
     const params = new URLSearchParams({
       action: "TEMPLATE",

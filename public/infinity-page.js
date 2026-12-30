@@ -1731,7 +1731,7 @@ window.initInfinityPage = () => {
         .filter(([key]) => !key.startsWith("_"))
         .map(([key, val]) => `${key}: ${val}`)
         .join("\n");
-      const whatsappUrl = `https://wa.me/919028346900?text=${encodeURIComponent(whatsappText)}`;
+      const whatsappUrl = `https://wa.me/917045408368?text=${encodeURIComponent(whatsappText)}`;
       const waWindow = window.open(whatsappUrl, "_blank");
       if (waWindow) waWindow.opener = null;
 
