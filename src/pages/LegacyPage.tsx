@@ -63,7 +63,10 @@ export default function LegacyPage() {
     // Re-run inline scripts that were part of the original page (for example,
     // the homepage preloader fallback and structured-data script).
     const injected: HTMLScriptElement[] = [];
-    page.scripts.forEach((item) => {
+    const pageScripts = Array.isArray(page.scripts)
+      ? page.scripts as Array<{ type?: string; content: string }>
+      : [];
+    pageScripts.forEach((item) => {
       const script = document.createElement('script');
       if (item.type) script.type = item.type;
       script.textContent = item.content;
