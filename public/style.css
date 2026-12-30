@@ -7174,6 +7174,10 @@ footer.professional-footer .footer-whatsapp-round:hover{background:#25d366;color
 .apt-client-location-wrap.is-visible{
   animation:aptAddressReveal .34s cubic-bezier(.2,.78,.25,1) both;
 }
+form:has(input[name="consultationMode"][value="Client Location"]:checked) .apt-client-location-wrap{
+  display:grid!important;
+  animation:aptAddressReveal .34s cubic-bezier(.2,.78,.25,1) both;
+}
 .apt-client-location-wrap textarea{
   min-height:82px;
   resize:vertical;
