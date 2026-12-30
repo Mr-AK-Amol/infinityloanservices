@@ -1,0 +1,6 @@
+@import url('/style.css');
+@tailwind components;
+@tailwind utilities;
+html { scroll-behavior: smooth; }
+body { margin: 0; }
+.react-page-transition { min-height: 100vh; }

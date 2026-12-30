@@ -1,0 +1,108 @@
+{
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free Application",
+      "label": "FREE APPLICATION · ₹0",
+      "fee": 0,
+      "timelineDays": 90,
+      "tag": "BASIC SUPPORT",
+      "description": "Self-Service Loan Application — complete your basic loan application and submit it directly to our team.",
+      "services": [
+        "Free online loan application submission",
+        "Basic customer information collection",
+        "Basic loan eligibility information",
+        "Direct document upload facility",
+        "Basic document checklist",
+        "Application reference ID",
+        "Standard application status updates",
+        "Self-service application tracking",
+        "Email communication support",
+        "No consultancy fee",
+        "Indicative support period: up to 90 days"
+      ]
+    },
+    {
+      "id": "professional",
+      "name": "Professional Application",
+      "label": "PROFESSIONAL APPLICATION · ₹2,999",
+      "fee": 2999,
+      "timelineDays": 45,
+      "tag": "PERSONALISED ASSISTANCE",
+      "description": "Professional Loan Assistance — get professional consultation and personalised assistance with your loan application process.",
+      "services": [
+        "Everything included in Free Application",
+        "Personalised loan consultation",
+        "Detailed preliminary loan eligibility assessment",
+        "Loan category and product guidance",
+        "Financial profile analysis",
+        "Complete document verification and review",
+        "Loan documentation assistance",
+        "Suitable lender identification assistance",
+        "Application preparation assistance",
+        "Appointment booking facility",
+        "Follow-up coordination with Banks / NBFCs",
+        "Regular application progress updates",
+        "Indicative support period: up to 45 days"
+      ]
+    },
+    {
+      "id": "premium",
+      "name": "Premium Application",
+      "label": "PREMIUM APPLICATION · ₹5,999",
+      "fee": 5999,
+      "timelineDays": 30,
+      "tag": "COMPREHENSIVE ASSISTANCE",
+      "badge": "MOST POPULAR",
+      "description": "Advanced Loan Assistance — comprehensive, priority-based loan assistance with dedicated coordination.",
+      "services": [
+        "Everything included in Professional Application",
+        "Dedicated loan relationship manager",
+        "One-to-one loan expert consultation",
+        "Advanced financial profile assessment",
+        "Detailed loan eligibility and documentation review",
+        "Personalised loan strategy and planning",
+        "Multi-lender identification and comparison assistance",
+        "Rate and fee comparison across available lender options",
+        "Priority appointment scheduling",
+        "Priority application handling",
+        "Dedicated bank / NBFC follow-up coordination",
+        "Post-submission assistance",
+        "Pre-disbursement process guidance",
+        "Indicative support period: up to 30 days"
+      ]
+    },
+    {
+      "id": "elite",
+      "name": "Elite Application",
+      "label": "ELITE APPLICATION · ₹14,999",
+      "fee": 14999,
+      "timelineDays": null,
+      "tag": "EXCLUSIVE • HIGHEST LEVEL",
+      "description": "Elite Loan Management & Advisory — high-touch, end-to-end assistance with strategic financial planning.",
+      "services": [
+        "Everything included in Premium Application",
+        "Dedicated Senior Relationship Manager",
+        "Exclusive one-to-one senior loan advisor consultation",
+        "In-depth financial and credit profile analysis",
+        "Customised loan structuring and financial planning",
+        "Advanced CIBIL and credit profile review with improvement guidance",
+        "Detailed multi-bank / NBFC loan comparison and suitability analysis",
+        "Complex loan documentation and case preparation assistance",
+        "Dedicated coordination for multiple lender enquiries",
+        "High-priority application monitoring and follow-up",
+        "Personalised lender query and objection resolution assistance",
+        "Dedicated assistance for additional document requirements",
+        "Senior-level application review before lender submission",
+        "Personalised sanction letter and loan terms explanation",
+        "Dedicated post-sanction coordination",
+        "Disbursement documentation and process assistance",
+        "Priority customer support channel",
+        "Scheduled one-to-one progress review meetings",
+        "Home / Office consultation facility, subject to location and availability",
+        "Dedicated support throughout the agreed service engagement"
+      ]
+    }
+  ],
+  "addOns": []
+}

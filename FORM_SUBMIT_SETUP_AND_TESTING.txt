@@ -1,0 +1,34 @@
+INFINITY LOAN SERVICES - FORM SUBMISSION SETUP
+
+FormSubmit destination configured in this project:
+official.infinityloanservices@gmail.com
+
+Website forms configured to submit data to FormSubmit:
+1. Quick Loan Inquiry (homepage quick inquiry modal)
+2. Loan Application (/application)
+3. Appointment Booking (/book-appointment)
+4. Loan Partner Registration (/join-us)
+5. Refer & Earn (/refer-and-earn)
+
+Other connected website interactions:
+- Main navigation and internal page links route to the included pages.
+- Loan inquiry and application forms retain their existing validation and application IDs.
+- Appointment booking sends the booking details to FormSubmit and opens a prefilled WhatsApp message.
+- Referral submission sends referral details to FormSubmit and opens a prefilled WhatsApp message.
+- Existing WhatsApp, pincode lookup, promo validation, EMI calculator and document-upload integrations remain in the project.
+
+IMPORTANT FIRST-TIME FORMSUBMIT ACTIVATION:
+FormSubmit may send an activation/confirmation email to the destination inbox the first time this address is used. The inbox owner must open that message and click its activation link. Until this is completed, successful delivery cannot be assumed.
+
+TEST BEFORE PRODUCTION:
+- Deploy to the intended Vercel domain.
+- Submit one test record from each of the five forms using non-sensitive test data.
+- Confirm each email arrives at official.infinityloanservices@gmail.com.
+- Confirm the WhatsApp prefilled message opens and can be sent.
+- Verify promo validation, PIN lookup and document upload separately because these use their own endpoints / Google Apps Script configuration.
+
+BUILD:
+  npm ci
+  npm run build
+
+No live FormSubmit delivery test was performed while preparing this archive. The browser-side requests and handlers are configured, but delivery depends on FormSubmit activation and network/service availability.
